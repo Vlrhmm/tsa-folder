@@ -1,0 +1,136 @@
+import { TrendingUp, Search, FileText, Users, Package, Globe, Settings, User } from 'lucide-react';
+
+export const tailorData = {
+  profile: {
+    name: "John's Custom Tailoring",
+    email: "john@customtailoring.com",
+    phone: "+1234567890",
+    address: "123 Fashion Street, City",
+    website: "www.johntailoring.com"
+  },
+  stats: {
+    totalRevenue: 15420,
+    totalExpenses: 8230,
+    profit: 7190,
+    activeOrders: 12,
+    completedOrders: 145
+  },
+  notifications: [
+    { id: 1, message: "Order #1234 due tomorrow", type: "urgent", date: "2025-08-18" },
+    { id: 2, message: "New customer inquiry", type: "info", date: "2025-08-17" },
+    { id: 3, message: "Fabric order delivered", type: "success", date: "2025-08-17" }
+  ]
+};
+
+export const tailors = [
+  {
+    id: 1,
+    name: "John's Custom Tailoring",
+    rating: 4.8,
+    reviews: 127,
+    specialties: ["Suits", "Formal Wear", "Alterations"],
+    price: "$$",
+    location: "Downtown",
+    experience: "15 years",
+    phone: "+1234567890"
+  },
+  {
+    id: 2,
+    name: "Maria's Fashion Studio",
+    rating: 4.9,
+    reviews: 203,
+    specialties: ["Wedding Dresses", "Evening Gowns", "Custom Designs"],
+    price: "$$$",
+    location: "Fashion District",
+    experience: "12 years",
+    phone: "+1234567891"
+  },
+  {
+    id: 3,
+    name: "Classic Menswear",
+    rating: 4.7,
+    reviews: 89,
+    specialties: ["Men's Suits", "Business Attire", "Casual Wear"],
+    price: "$$",
+    location: "Business Center",
+    experience: "20 years",
+    phone: "+1234567892"
+  }
+];
+
+export const customers = [
+  {
+    id: 1,
+    name: "Alice Johnson",
+    email: "alice@email.com",
+    phone: "+1234567890",
+    measurements: { chest: "36", waist: "28", hips: "38", height: "5'6\"" },
+    orders: 3,
+    totalSpent: 850
+  },
+  {
+    id: 2,
+    name: "Bob Smith",
+    email: "bob@email.com",
+    phone: "+1234567891",
+    measurements: { chest: "42", waist: "34", shoulders: "18", height: "6'0\"" },
+    orders: 2,
+    totalSpent: 1200
+  }
+];
+
+export const orders = [
+  {
+    id: 1,
+    customerName: "Alice Johnson",
+    item: "Evening Dress",
+    status: "In Progress",
+    dueDate: "2025-08-25",
+    price: 450,
+    priority: "high"
+  },
+  {
+    id: 2,
+    customerName: "Bob Smith",
+    item: "Business Suit",
+    status: "Measuring",
+    dueDate: "2025-08-30",
+    price: 750,
+    priority: "medium"
+  }
+];
+
+export const suppliers = [
+  {
+    id: 1,
+    name: "Premium Fabrics Inc.",
+    contact: "supplier1@fabrics.com",
+    phone: "+1234567893",
+    specialty: "Silk, Wool, Cotton",
+    rating: 4.5
+  },
+  {
+    id: 2,
+    name: "Button & Thread Co.",
+    contact: "info@buttonthread.com",
+    phone: "+1234567894",
+    specialty: "Buttons, Zippers, Thread",
+    rating: 4.7
+  }
+];
+
+export const tailorNavItems = [
+  { id: 'dashboard', label: 'Dashboard', icon: TrendingUp },
+  { id: 'customers', label: 'Customers', icon: Users },
+  { id: 'orders', label: 'Orders', icon: FileText },
+  { id: 'suppliers', label: 'Suppliers', icon: Package },
+  { id: 'website', label: 'Website', icon: Globe },
+  { id: 'settings', label: 'Settings', icon: Settings }
+];
+
+export const customerNavItems = [
+  { id: 'browse', label: 'Browse Tailors', icon: Search },
+  { id: 'orders', label: 'My Orders', icon: FileText },
+  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'settings', label: 'Settings', icon: Settings }
+];
