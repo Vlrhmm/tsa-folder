@@ -12,12 +12,15 @@ import ContactTailorModal from './components/ContactTailorModal';
 import Login from './components/auth/Login';
 import Register from './components/auth/Register';
 import ForgotPassword from './components/auth/ForgotPassword';
+import MyCustomizations from './components/MyCustomizations';
+import CreateCustomization from './components/CreateCustomization';
 import { 
   tailorData, 
   tailors, 
   orders, 
   tailorNavItems, 
-  customerNavItems 
+  customerNavItems,
+  customizations 
 } from './data/sampleData';
 import { useAuth } from './context/AuthContext';
 
@@ -26,6 +29,9 @@ const DashboardLayout = () => {
   const [activeSection, setActiveSection] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedTailor, setSelectedTailor] = useState(null);
+  const [customizationsData, setCustomizationsData] = useState(customizations);
+  const [customizationView, setCustomizationView] = useState('list'); // 'list' or 'create' or 'edit'
+  const [editingCustomization, setEditingCustomization] = useState(null);
   const { currentUser } = useAuth();
 
   // Set default active section based on user type
@@ -37,7 +43,54 @@ const DashboardLayout = () => {
     }
   }, [currentUser]);
 
+  // Reset customization view when navigating away from customizations
+  useEffect(() => {
+    if (activeSection !== 'customizations') {
+      setCustomizationView('list');
+      setEditingCustomization(null);
+    }
+  }, [activeSection]);
+
   const navItems = currentUser?.userType === 'tailor' ? tailorNavItems : customerNavItems;
+
+  // Customization handlers
+  const handleCreateNewCustomization = () => {
+    setCustomizationView('create');
+    setEditingCustomization(null);
+  };
+
+  const handleEditCustomization = (customization) => {
+    setCustomizationView('edit');
+    setEditingCustomization(customization);
+  };
+
+  const handleViewCustomization = (customization) => {
+    setCustomizationView('edit');
+    setEditingCustomization(customization);
+  };
+
+  const handleDeleteCustomization = (customizationId) => {
+    if (window.confirm('Are you sure you want to delete this customization?')) {
+      setCustomizationsData(prev => prev.filter(c => c.id !== customizationId));
+    }
+  };
+
+  const handleSaveCustomization = (customizationData) => {
+    if (editingCustomization) {
+      setCustomizationsData(prev => 
+        prev.map(c => c.id === customizationData.id ? customizationData : c)
+      );
+    } else {
+      setCustomizationsData(prev => [...prev, customizationData]);
+    }
+    setCustomizationView('list');
+    setEditingCustomization(null);
+  };
+
+  const handleBackToCustomizations = () => {
+    setCustomizationView('list');
+    setEditingCustomization(null);
+  };
 
   const renderContent = () => {
     if (currentUser?.userType === 'tailor') {
@@ -61,6 +114,25 @@ const DashboardLayout = () => {
       switch (activeSection) {
         case 'browse':
           return <BrowseTailors tailors={tailors} setSelectedTailor={setSelectedTailor} />;
+        case 'customizations':
+          if (customizationView === 'create' || customizationView === 'edit') {
+            return (
+              <CreateCustomization
+                onBack={handleBackToCustomizations}
+                onSave={handleSaveCustomization}
+                existingCustomization={editingCustomization}
+              />
+            );
+          }
+          return (
+            <MyCustomizations
+              customizations={customizationsData}
+              onCreateNew={handleCreateNewCustomization}
+              onEdit={handleEditCustomization}
+              onView={handleViewCustomization}
+              onDelete={handleDeleteCustomization}
+            />
+          );
         case 'orders':
           return <CustomerOrders />;
         case 'profile':

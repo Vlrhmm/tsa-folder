@@ -1,4 +1,4 @@
-import { TrendingUp, Search, FileText, Users, Package, Globe, Settings, User } from 'lucide-react';
+import { TrendingUp, Search, FileText, Users, Package, Globe, Settings, User, Palette } from 'lucide-react';
 
 export const tailorData = {
   profile: {
@@ -130,7 +130,115 @@ export const tailorNavItems = [
 
 export const customerNavItems = [
   { id: 'browse', label: 'Browse Tailors', icon: Search },
+  { id: 'customizations', label: 'My Customizations', icon: Palette },
   { id: 'orders', label: 'My Orders', icon: FileText },
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'settings', label: 'Settings', icon: Settings }
 ];
+
+export const customizations = [
+  {
+    id: 1,
+    name: "Evening Dress Design",
+    outfitType: "dress",
+    status: "draft",
+    createdDate: "2025-08-20",
+    lastModified: "2025-08-22",
+    configuration: {
+      outfitType: "dress",
+      sleeves: "cap",
+      neckline: "v-neck",
+      corset: "boned",
+      color: "#1e40af",
+      measurements: {
+        bust: "36",
+        waist: "28",
+        hips: "38",
+        length: "120"
+      },
+      fabricType: "silk",
+      notes: "Elegant evening dress for special occasions"
+    }
+  },
+  {
+    id: 2,
+    name: "Business Blouse",
+    outfitType: "blouse",
+    status: "completed",
+    createdDate: "2025-08-15",
+    lastModified: "2025-08-18",
+    configuration: {
+      outfitType: "blouse",
+      sleeves: "long",
+      neckline: "round",
+      color: "#ffffff",
+      measurements: {
+        bust: "36",
+        waist: "28",
+        length: "60"
+      },
+      fabricType: "cotton",
+      notes: "Professional white blouse for work"
+    }
+  },
+  {
+    id: 3,
+    name: "Custom Midi Skirt",
+    outfitType: "skirt",
+    status: "in_progress",
+    createdDate: "2025-08-21",
+    lastModified: "2025-08-23",
+    configuration: {
+      outfitType: "skirt",
+      color: "#ef4444",
+      measurements: {
+        waist: "28",
+        hips: "38",
+        length: "70"
+      },
+      fabricType: "wool",
+      notes: "A-line midi skirt in burgundy"
+    }
+  }
+];
+
+export const OUTFIT_CUSTOMIZATION_CONFIG = {
+  dress: {
+    sections: ['sleeves', 'neckline', 'corset', 'colors', 'measurements', 'fabric', 'notes'],
+    measurements: [
+      { key: 'bust', label: 'Bust (cm)', placeholder: 'e.g., 92' },
+      { key: 'waist', label: 'Waist (cm)', placeholder: 'e.g., 70' },
+      { key: 'hips', label: 'Hips (cm)', placeholder: 'e.g., 98' },
+      { key: 'length', label: 'Length (cm)', placeholder: 'e.g., 120' }
+    ],
+    label: 'Dress'
+  },
+  blouse: {
+    sections: ['sleeves', 'neckline', 'colors', 'measurements', 'fabric', 'notes'],
+    measurements: [
+      { key: 'bust', label: 'Bust (cm)', placeholder: 'e.g., 92' },
+      { key: 'waist', label: 'Waist (cm)', placeholder: 'e.g., 70' },
+      { key: 'length', label: 'Length (cm)', placeholder: 'e.g., 60' }
+    ],
+    label: 'Blouse'
+  },
+  skirt: {
+    sections: ['colors', 'measurements', 'fabric', 'notes'],
+    measurements: [
+      { key: 'waist', label: 'Waist (cm)', placeholder: 'e.g., 70' },
+      { key: 'hips', label: 'Hips (cm)', placeholder: 'e.g., 98' },
+      { key: 'length', label: 'Length (cm)', placeholder: 'e.g., 70' }
+    ],
+    label: 'Skirt'
+  },
+  trousers: {
+    sections: ['colors', 'measurements', 'fabric', 'notes'],
+    measurements: [
+      { key: 'waist', label: 'Waist (cm)', placeholder: 'e.g., 70' },
+      { key: 'hips', label: 'Hips (cm)', placeholder: 'e.g., 98' },
+      { key: 'length', label: 'Length (cm)', placeholder: 'e.g., 100' },
+      { key: 'inseam', label: 'Inseam (cm)', placeholder: 'e.g., 75' }
+    ],
+    label: 'Trousers'
+  }
+};
