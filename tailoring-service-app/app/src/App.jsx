@@ -3,16 +3,16 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import PublicRoute from './components/PublicRoute';
-import Header from './components/Header';
-import Sidebar from './components/Sidebar';
-import TailorDashboard from './components/TailorDashboard';
-import BrowseTailors from './components/BrowseTailors';
+import Header from './partials/layout/Header';
+import Sidebar from './partials/layout/Sidebar';
+import DashboardPage from './pages/tailor/DashboardPage';
+import BrowseTailorsPage from './pages/customer/BrowseTailorsPage';
+import CustomizationsPage from './pages/customer/CustomizationsPage';
 import CustomerOrders from './components/CustomerOrders';
 import ContactTailorModal from './components/ContactTailorModal';
-import Login from './components/auth/Login';
+import LoginPage from './pages/auth/LoginPage';
 import Register from './components/auth/Register';
 import ForgotPassword from './components/auth/ForgotPassword';
-import MyCustomizations from './components/MyCustomizations';
 import CreateCustomization from './components/CreateCustomization';
 import { 
   tailorData, 
@@ -96,7 +96,7 @@ const DashboardLayout = () => {
     if (currentUser?.userType === 'tailor') {
       switch (activeSection) {
         case 'dashboard':
-          return <TailorDashboard tailorData={tailorData} orders={orders} />;
+          return <DashboardPage tailorData={tailorData} orders={orders} />;
         case 'customers':
           return <div className="p-4">Customers Management (Coming Soon)</div>;
         case 'orders':
@@ -108,12 +108,12 @@ const DashboardLayout = () => {
         case 'settings':
           return <div className="p-4">Settings (Coming Soon)</div>;
         default:
-          return <TailorDashboard tailorData={tailorData} orders={orders} />;
+          return <DashboardPage tailorData={tailorData} orders={orders} />;
       }
     } else {
       switch (activeSection) {
         case 'browse':
-          return <BrowseTailors tailors={tailors} setSelectedTailor={setSelectedTailor} />;
+          return <BrowseTailorsPage tailors={tailors} setSelectedTailor={setSelectedTailor} />;
         case 'customizations':
           if (customizationView === 'create' || customizationView === 'edit') {
             return (
@@ -125,7 +125,7 @@ const DashboardLayout = () => {
             );
           }
           return (
-            <MyCustomizations
+            <CustomizationsPage
               customizations={customizationsData}
               onCreateNew={handleCreateNewCustomization}
               onEdit={handleEditCustomization}
@@ -140,7 +140,7 @@ const DashboardLayout = () => {
         case 'settings':
           return <div className="p-4">Settings (Coming Soon)</div>;
         default:
-          return <BrowseTailors tailors={tailors} setSelectedTailor={setSelectedTailor} />;
+          return <BrowseTailorsPage tailors={tailors} setSelectedTailor={setSelectedTailor} />;
       }
     }
   };
@@ -193,7 +193,7 @@ const App = () => {
           {/* Public Routes */}
           <Route path="/login" element={
             <PublicRoute>
-              <Login />
+              <LoginPage />
             </PublicRoute>
           } />
           <Route path="/register" element={
