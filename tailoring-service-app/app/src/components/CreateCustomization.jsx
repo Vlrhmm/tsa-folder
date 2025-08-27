@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Upload, Save, ShoppingBag } from 'lucide-react';
 import { OUTFIT_CUSTOMIZATION_CONFIG } from '../data/sampleData';
+import { fabricData } from '../data/fabricData';
 
 const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) => {
   const [formData, setFormData] = useState({
@@ -21,6 +22,10 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
     neckline: null,
     inspiration: null
   });
+  
+  const [currentFabric, setCurrentFabric] = useState(fabricData.fabrics[2]); // Default to Silk
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
 
   useEffect(() => {
     if (existingCustomization) {
@@ -123,6 +128,20 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
     '#1e40af', '#f97316', '#10b981', '#3b82f6',
     '#f59e0b', '#8b5cf6', '#ef4444', '#6b7280'
   ];
+  
+  const openModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleFabricSelection = (fabric) => {
+    setCurrentFabric(fabric);
+    closeModal();
+  };
+
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -361,25 +380,78 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
 
             {/* Fabric Type */}
             {currentConfig.sections.includes('fabric') && (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Fabric Type</h3>
-                <div className="mb-4">
-                  <select
-                    value={formData.fabricType}
-                    onChange={(e) => handleInputChange('fabricType', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  >
-                    <option value="silk">Silk</option>
-                    <option value="cotton">Cotton</option>
-                    <option value="wool">Wool</option>
-                    <option value="linen">Linen</option>
-                    <option value="polyester">Polyester</option>
-                    <option value="chiffon">Chiffon</option>
-                    <option value="satin">Satin</option>
-                  </select>
-                </div>
-                <div className="h-32 bg-gradient-to-r from-orange-400 to-yellow-400 rounded-lg"></div>
+              <div className="p-6 bg-white border border-gray-200 rounded-xl shadow-md max-w-lg mx-auto md:max-w-xl lg:max-w-2xl">
+              <div className="flex items-center justify-between mb-5">
+                <h3 className="text-base font-semibold text-gray-800">Selected Fabric</h3>
+                <button
+                  className="text-blue-600 text-sm underline px-2 py-1 rounded-md transition-colors duration-200 hover:bg-blue-50"
+                  onClick={openModal}
+                >
+                  Change
+                </button>
               </div>
+        
+              <div className="flex gap-4 mb-5 flex-col items-center text-center sm:flex-row sm:text-left sm:items-start">
+                <img
+                  id="fabric-image"
+                  className="w-full sm:w-20 h-auto sm:h-16 rounded-lg object-cover border border-gray-200"
+                  src={currentFabric.image_link}
+                  alt={currentFabric.name}
+                />
+                <div className="flex-1">
+                  <div id="fabric-name" className="text-xl font-semibold text-gray-800 mb-1">{currentFabric.name}</div>
+                  <div id="fabric-price" className="text-lg text-blue-600 font-medium mb-2">
+                    ${currentFabric.dummy_price_per_yard.toFixed(2)} per yard
+                  </div>
+                  <div id="fabric-tags" className="flex flex-wrap gap-2 justify-center sm:justify-start">
+                    {currentFabric.tags.map((tag, index) => (
+                      <span key={index} className="bg-gray-200 text-gray-600 text-xs font-medium px-2 py-1 rounded-full">{tag}</span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+        
+              <div className="bg-gray-50 border-l-4 border-blue-600 rounded-lg p-4">
+                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Description</div>
+                <div id="fabric-description" className="text-sm leading-relaxed text-gray-700">
+                  {currentFabric.description}
+                </div>
+              </div>
+        
+              {isModalOpen && (
+                <div className="fixed inset-0 bg-white/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                  <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center justify-between p-6 pb-0 border-b border-gray-200">
+                      <h2 className="text-2xl font-semibold text-gray-800">Select Fabric</h2>
+                      <button className="text-gray-500 text-3xl font-thin p-2 rounded-full hover:bg-gray-100" onClick={closeModal}>&times;</button>
+                    </div>
+                    <div className="p-6 overflow-y-auto flex-1">
+                      <div id="fabric-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        {fabricData.fabrics.map((fabric, index) => (
+                          <div
+                            key={index}
+                            className={`border-2 border-gray-200 rounded-xl p-4 cursor-pointer transition-all duration-300 transform hover:border-blue-500 hover:shadow-lg hover:-translate-y-0.5 ${currentFabric.name === fabric.name ? 'border-blue-500 bg-blue-50' : ''}`}
+                            onClick={() => handleFabricSelection(fabric)}
+                          >
+                            <img className="w-full h-32 object-cover rounded-lg mb-3" src={fabric.image_link} alt={fabric.name} />
+                            <div className="text-lg font-semibold text-gray-800 mb-1">{fabric.name}</div>
+                            <div className="text-base text-blue-600 font-medium mb-2">
+                              ${fabric.dummy_price_per_yard.toFixed(2)} per yard
+                            </div>
+                            <div className="flex flex-wrap gap-1 mb-3">
+                              {fabric.tags.map((tag, i) => (
+                                <span key={i} className="bg-gray-200 text-gray-600 text-xs font-medium px-1.5 py-0.5 rounded-md">{tag}</span>
+                              ))}
+                            </div>
+                            <div className="text-sm text-gray-600 leading-snug">{fabric.description}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
             )}
 
             {/* Notes & Inspiration */}
