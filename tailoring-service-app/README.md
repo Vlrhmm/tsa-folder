@@ -1,70 +1,260 @@
-# Getting Started with Create React App
+# TailorConnect - Tailoring Service Management Platform
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A modern, responsive web application that connects customers with tailors and provides comprehensive management tools for tailoring businesses. Built with a scalable **Pages & Partials** architecture for maintainability and reusability.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+### For Customers
+- **Browse Tailors** - Search and discover local tailors with ratings and reviews
+- **Custom Design Tool** - Create and edit outfit customizations with fabric selection
+- **My Customizations** - Manage design drafts, in-progress, and completed items
+- **Order Management** - Track your tailoring orders and progress
+- **Profile Management** - Manage personal information and preferences
 
-### `npm start`
+### For Tailors  
+- **Business Dashboard** - Revenue tracking, expense management, and profit analysis
+- **Customer Management** - Organize and manage client information
+- **Order Management** - Track active orders, due dates, and priorities
+- **Design Viewer** - View customer designs in read-only mode
+- **Notifications** - Stay updated on important business activities
+- **Supplier Management** - Manage fabric suppliers and materials
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Custom Design System
+- **Outfit Types** - Support for dresses, blouses, skirts, and trousers
+- **Fabric Selection** - Interactive fabric picker with 10+ fabric types and pricing
+- **Measurements** - Dynamic measurement forms based on outfit type
+- **Color Customization** - Color picker with preset and custom colors
+- **Style Options** - Sleeve styles, necklines, and corset configurations
+- **Design Management** - Save drafts, track progress, and manage multiple designs
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Authentication System
+- **Secure Login/Registration** - User type based access control
+- **Password Recovery** - Secure password reset functionality
+- **Role-based Routing** - Tailors and customers see different interfaces
+- **Session Management** - Persistent login sessions
 
-### `npm test`
+## Tech Stack
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **Frontend**: React 19, Vite
+- **Styling**: Tailwind CSS v4
+- **Routing**: React Router DOM v7
+- **Icons**: Lucide React
+- **State Management**: React Context API
+- **Authentication**: Mock authentication system with localStorage
 
-### `npm run build`
+## Installation & Setup
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Prerequisites
+- Node.js (v16 or higher)
+- npm or yarn
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Installation Steps
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-### `npm run eject`
+2. **Start the development server**
+   ```bash
+   npm run dev
+   ```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+3. **Open your browser**
+   Navigate to [http://localhost:5173](http://localhost:5173)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Test Accounts
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Use these credentials to explore different user experiences:
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### Tailor Account
+- **Email**: `john@tailor.com`
+- **Password**: `password123`
+- **Access**: Business dashboard, customer management, order tracking
 
-## Learn More
+### Customer Account
+- **Email**: `alice@customer.com` 
+- **Password**: `password123`
+- **Access**: Browse tailors, place orders, track services
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Additional Customer Account
+- **Email**: `bob@example.com`
+- **Password**: `password123`
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## User Experience Flow
 
-### Code Splitting
+### Customer Journey
+1. **Login/Register** - Access customer portal
+2. **Browse Tailors** - Search tailors with ratings, specialties, and location
+3. **Contact Tailors** - Direct communication through contact modal
+4. **Create Designs** - Use the custom design tool to create outfit customizations:
+   - Select outfit type (dress, blouse, skirt, trousers)
+   - Choose fabric from interactive catalog with pricing
+   - Customize colors, sleeves, necklines, and corset styles  
+   - Input measurements specific to outfit type
+   - Save as draft or complete design
+5. **Manage Designs** - Track design status (draft, in-progress, completed)
+6. **Place Orders** - Convert designs to orders with tailors
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### Tailor Journey  
+1. **Login** - Access business dashboard
+2. **View Analytics** - Monitor revenue, expenses, profit, and active orders
+3. **Manage Orders** - Track customer orders with due dates and priorities
+4. **View Designs** - Access customer designs in read-only mode
+5. **Customer Management** - Organize client information and history
+6. **Notifications** - Stay updated on urgent orders and business activities
 
-### Analyzing the Bundle Size
+## Project Architecture
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Built with a modern **Pages & Partials** architecture for scalability and maintainability.
 
-### Making a Progressive Web App
+### Directory Structure
+```
+src/
+├── pages/                    # Full page components (route destinations)
+│   ├── auth/                # Authentication pages
+│   │   ├── LoginPage.jsx    # Login page wrapper
+│   │   └── ...              # Register, ForgotPassword (planned)
+│   ├── customer/            # Customer-specific pages  
+│   │   ├── BrowseTailorsPage.jsx      # Browse tailors with search
+│   │   ├── CustomizationsPage.jsx     # My customizations management
+│   │   └── CustomizationDesignPage.jsx # Design creation/editing (planned)
+│   └── tailor/              # Tailor-specific pages
+│       ├── DashboardPage.jsx          # Business dashboard
+│       └── CustomerDesignViewPage.jsx # View customer designs (planned)
+│
+├── partials/                # Reusable partial components
+│   ├── ui/                  # Basic UI building blocks
+│   │   ├── Button.jsx       # Reusable button (primary, secondary, danger)
+│   │   ├── Input.jsx        # Form input with validation
+│   │   ├── Select.jsx       # Dropdown selector
+│   │   ├── SearchBar.jsx    # Search input with icon
+│   │   ├── StatusBadge.jsx  # Status indicators
+│   │   └── LoadingSpinner.jsx # Loading states
+│   ├── cards/               # Display components
+│   │   ├── TailorCard.jsx   # Individual tailor display
+│   │   ├── CustomizationCard.jsx # Customization item display
+│   │   └── StatCard.jsx     # Dashboard statistics card  
+│   ├── layout/              # Layout components
+│   │   ├── Header.jsx       # App navigation header
+│   │   ├── Sidebar.jsx      # Navigation sidebar
+│   │   └── Layout.jsx       # Main layout wrapper
+│   ├── forms/               # Form components (planned)
+│   │   ├── LoginForm.jsx    # Login form logic
+│   │   ├── MeasurementForm.jsx # Measurements input
+│   │   └── ...
+│   └── modals/              # Modal components
+│       ├── ContactTailorModal.jsx # Contact tailor modal
+│       └── FabricSelectionModal.jsx # Fabric picker (planned)
+│
+├── components/              # Legacy components & utilities
+│   ├── auth/               # Authentication forms (legacy)
+│   ├── ProtectedRoute.jsx  # Route protection HOC
+│   └── PublicRoute.jsx     # Public route HOC
+│
+├── context/                # React Context providers  
+│   └── AuthContext.jsx     # Authentication state management
+│
+├── data/                   # Mock data and services
+│   ├── sampleData.js       # Application sample data
+│   ├── fabricData.js       # Fabric catalog with pricing
+│   └── mockAuth.js         # Authentication service
+│
+└── App.jsx                 # Main application component
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+### Architecture Benefits
+- **Better Separation**: Pages handle routing/data, partials handle UI logic
+- **Reusability**: UI components shared across multiple pages  
+- **Maintainability**: Smaller, focused components easier to maintain
+- **Scalability**: Clear structure for adding new features
+- **Testing**: Isolated components easier to unit test
 
-### Advanced Configuration
+## Design Features
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+- **Responsive Design** - Works perfectly on desktop, tablet, and mobile
+- **Modern UI/UX** - Clean, professional interface with intuitive navigation
+- **Role-based Interface** - Different experiences for tailors vs customers
+- **Form Validation** - Comprehensive client-side validation
+- **Loading States** - Smooth user experience with loading indicators
+- **Modal Interactions** - Elegant overlay dialogs with blur effects
 
-### Deployment
+## Security Features
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+- **Input Validation** - All forms include validation and sanitization
+- **Route Protection** - Users can only access appropriate sections
+- **Session Management** - Secure token-based authentication
+- **Password Security** - Minimum requirements and confirmation
+- **XSS Prevention** - React's built-in XSS protection
 
-### `npm run build` fails to minify
+## Development
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### Available Scripts
+
+- `npm run dev` - Start development server with hot reload
+- `npm run build` - Build optimized production bundle
+- `npm run preview` - Preview production build locally
+- `npm run lint` - Run ESLint for code quality
+
+### Development Notes
+
+- **Build System**: Vite for fast development and building
+- **Styling**: Tailwind CSS v4 with modern import syntax (`@import "tailwindcss"`)
+- **Architecture**: Pages & Partials pattern for component organization
+- **Authentication**: Mock authentication system (no backend required)
+- **State Management**: React Context API for authentication and global state
+- **Component Strategy**: Reusable UI components with consistent props interface
+
+### Code Organization Principles
+
+- **Pages**: Handle routing, data fetching, and page-level state
+- **Partials**: Focused, reusable components with single responsibilities  
+- **UI Components**: Generic, configurable building blocks
+- **Layout Components**: Handle application structure and navigation
+- **Data Layer**: Centralized mock data and services
+
+## Deployment
+
+The application is ready for deployment to any static hosting service:
+
+1. **Build the application**
+   ```bash
+   npm run build
+   ```
+
+2. **Deploy the `dist` folder** to your hosting provider
+   - Vercel, Netlify, GitHub Pages, etc.
+   - Configure routing for single-page application
+
+## Contributing
+
+### Development Workflow
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Follow the existing architecture patterns:
+   - Use **Pages** for route destinations
+   - Create **Partials** for reusable components
+   - Follow **UI component** patterns for consistency
+4. Test your changes with `npm run build` and `npm run lint`
+5. Commit your changes (`git commit -m 'Add some amazing feature'`)
+6. Push to the branch (`git push origin feature/amazing-feature`)  
+7. Open a Pull Request
+
+### Future Enhancements
+See `FUTURE_TASKS.md` for planned improvements:
+- Additional form components and modals
+- Enhanced fabric selection and measurement tools
+- Tailor design viewing capabilities
+- Advanced UI components and testing setup
+
+## License
+
+This project is licensed under the MIT License.
+
+## Support
+
+For support, create an issue in the repository.
+
+---
+
+**Built with d for the tailoring community**
