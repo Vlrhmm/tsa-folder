@@ -1,3 +1,21 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+backend/vendor/
+
+# Production builds
+frontend/dist/
+frontend/app/dist/
+dist
+dist-ssr
+
+# Environment files
+.env
+.env.local
+.env.production
+backend/.env
+*.local
+
 # Logs
 logs
 *.log
@@ -6,20 +24,33 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+backend/storage/logs/
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
+# IDE files
 .vscode/*
 !.vscode/extensions.json
 .idea
-.DS_Store
+*.swp
+*.swo
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Laravel specific
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/framework/cache/*
+backend/storage/app/public/*
+backend/bootstrap/cache/*
+
+# Database
+backend/database/database.sqlite*
+
+# Other
 goal.md

@@ -20,7 +20,7 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
   const [customUploads, setCustomUploads] = useState({
     sleeves: null,
     neckline: null,
-    inspiration: null
+    inspiration: []
   });
   
   const [currentFabric, setCurrentFabric] = useState(fabricData.fabrics[2]); // Default to Silk
@@ -67,9 +67,49 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
   };
 
   const handleFileUpload = (type, event) => {
-    const file = event.target.files[0];
-    if (file) {
-      setCustomUploads(prev => ({ ...prev, [type]: file }));
+    if (type === 'inspiration') {
+      const files = Array.from(event.target.files);
+      if (files.length > 0) {
+        // Filter files by size (max 5MB per image) and type
+        const validFiles = files.filter(file => {
+          const maxSize = 5 * 1024 * 1024; // 5MB
+          if (file.size > maxSize) {
+            alert(`File ${file.name} is too large. Maximum size is 5MB.`);
+            return false;
+          }
+          if (!file.type.startsWith('image/')) {
+            alert(`File ${file.name} is not a valid image.`);
+            return false;
+          }
+          return true;
+        });
+
+        if (validFiles.length > 0) {
+          // Add new files to existing array, with a limit of 10 total images
+          setCustomUploads(prev => {
+            const currentImages = prev.inspiration || [];
+            const availableSlots = 10 - currentImages.length;
+            const filesToAdd = validFiles.slice(0, availableSlots);
+            
+            if (validFiles.length > availableSlots && availableSlots > 0) {
+              alert(`Only ${availableSlots} more images can be added. Total limit is 10 images.`);
+            } else if (availableSlots === 0) {
+              alert('Maximum of 10 images allowed. Please remove some images first.');
+              return prev;
+            }
+
+            return {
+              ...prev,
+              inspiration: [...currentImages, ...filesToAdd]
+            };
+          });
+        }
+      }
+    } else {
+      const file = event.target.files[0];
+      if (file) {
+        setCustomUploads(prev => ({ ...prev, [type]: file }));
+      }
     }
   };
 
@@ -90,12 +130,14 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
         measurements: formData.measurements,
         fabricType: formData.fabricType,
         notes: formData.notes,
-        inspirationImage: customUploads.inspiration ? {
-          name: customUploads.inspiration.name,
-          size: customUploads.inspiration.size,
-          type: customUploads.inspiration.type,
-          lastModified: customUploads.inspiration.lastModified
-        } : null
+        inspirationImages: customUploads.inspiration && customUploads.inspiration.length > 0 
+          ? customUploads.inspiration.map(image => ({
+              name: image.name,
+              size: image.size,
+              type: image.type,
+              lastModified: image.lastModified
+            }))
+          : []
       },
       customUploads: customUploads
     };
@@ -153,6 +195,13 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
 
   const triggerInspirationUpload = () => {
     inspirationFileInputRef.current?.click();
+  };
+
+  const removeInspirationImage = (indexToRemove) => {
+    setCustomUploads(prev => ({
+      ...prev,
+      inspiration: prev.inspiration.filter((_, index) => index !== indexToRemove)
+    }));
   };
 
 
@@ -478,57 +527,95 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                   rows={4}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-4"
                 />
-                {!customUploads.inspiration ? (
+                {!customUploads.inspiration || customUploads.inspiration.length === 0 ? (
                   <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
                     <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
                     <p className="text-sm text-gray-600">
-                      Upload an image that captures the overall aesthetic or mood you're aiming for
+                      Upload images that capture the overall aesthetic or mood you're aiming for
+                    </p>
+                    <p className="text-xs text-gray-500 mb-3">
+                      You can upload up to 10 images at once
                     </p>
                     <button 
                       onClick={triggerInspirationUpload}
                       className="mt-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
                     >
-                      Upload Inspiration Image
+                      Upload Inspiration Images
                     </button>
                     <input
                       ref={inspirationFileInputRef}
                       type="file"
                       accept="image/*"
+                      multiple
                       onChange={(e) => handleFileUpload('inspiration', e)}
                       className="hidden"
                     />
                   </div>
                 ) : (
                   <div className="border border-gray-300 rounded-lg p-4">
-                    <div className="flex items-start justify-between mb-3">
-                      <h4 className="text-sm font-medium text-gray-700">Inspiration Image</h4>
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <h4 className="text-sm font-medium text-gray-700">Inspiration Images</h4>
+                        <p className="text-xs text-gray-500">
+                          {customUploads.inspiration.length} of 10 images uploaded
+                        </p>
+                      </div>
                       <button
-                        onClick={() => setCustomUploads(prev => ({ ...prev, inspiration: null }))}
+                        onClick={() => setCustomUploads(prev => ({ ...prev, inspiration: [] }))}
                         className="text-red-600 hover:text-red-700 text-sm"
                       >
-                        Remove
+                        Remove All
                       </button>
                     </div>
-                    <div className="mb-3">
-                      <img
-                        src={URL.createObjectURL(customUploads.inspiration)}
-                        alt="Inspiration"
-                        className="max-w-full h-48 object-cover rounded-lg mx-auto"
-                      />
+                    
+                    {/* Image Gallery Grid */}
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
+                      {customUploads.inspiration.map((image, index) => (
+                        <div key={index} className="relative group">
+                          <img
+                            src={URL.createObjectURL(image)}
+                            alt={`Inspiration ${index + 1}`}
+                            className="w-full h-24 object-cover rounded-lg border border-gray-200"
+                          />
+                          <button
+                            onClick={() => removeInspirationImage(index)}
+                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            ×
+                          </button>
+                          <div className="absolute bottom-1 left-1 bg-black bg-opacity-50 text-white text-xs px-1 py-0.5 rounded">
+                            {index + 1}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <p className="text-sm text-gray-600 mb-2">
-                      {customUploads.inspiration.name}
-                    </p>
-                    <button 
-                      onClick={triggerInspirationUpload}
-                      className="w-full bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors"
-                    >
-                      Change Image
-                    </button>
+
+                    {/* File Names */}
+                    <div className="mb-3 max-h-20 overflow-y-auto">
+                      <div className="text-xs text-gray-600 space-y-1">
+                        {customUploads.inspiration.map((image, index) => (
+                          <div key={index} className="truncate">
+                            {index + 1}. {image.name}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Add More Button */}
+                    {customUploads.inspiration.length < 10 && (
+                      <button 
+                        onClick={triggerInspirationUpload}
+                        className="w-full bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors mb-2"
+                      >
+                        Add More Images ({10 - customUploads.inspiration.length} remaining)
+                      </button>
+                    )}
+                    
                     <input
                       ref={inspirationFileInputRef}
                       type="file"
                       accept="image/*"
+                      multiple
                       onChange={(e) => handleFileUpload('inspiration', e)}
                       className="hidden"
                     />

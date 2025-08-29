@@ -1,33 +1,20 @@
 {
-  "name": "app",
+  "name": "tailoring-service-app",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "@tailwindcss/postcss": "^4.1.12",
-    "autoprefixer": "^10.4.21",
-    "lucide-react": "^0.541.0",
-    "postcss": "^8.5.6",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1",
-    "react-router-dom": "^7.8.2"
+    "dev": "npm run dev:full",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && php artisan serve --port=8000",
+    "dev:full": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\" --names=backend,frontend --prefix-colors=blue,green",
+    "build": "cd frontend && npm run build",
+    "lint": "cd frontend && npm run lint",
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && composer install",
+    "test": "cd backend && php artisan test",
+    "migrate": "cd backend && php artisan migrate"
   },
   "devDependencies": {
-    "@eslint/js": "^9.33.0",
-    "@types/react": "^19.1.10",
-    "@types/react-dom": "^19.1.7",
-    "@vitejs/plugin-react": "^5.0.0",
-    "eslint": "^9.33.0",
-    "eslint-plugin-react-hooks": "^5.2.0",
-    "eslint-plugin-react-refresh": "^0.4.20",
-    "globals": "^16.3.0",
-    "tailwindcss": "^4.1.12",
-    "vite": "^7.1.2"
+    "concurrently": "^9.2.1"
   }
 }

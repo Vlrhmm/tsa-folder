@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { mockAuthService } from '../data/mockAuth';
+import { authService } from '../services/api';
 
 const AuthContext = createContext();
 
@@ -19,18 +19,28 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     // Check if user is already logged in
-    const user = mockAuthService.getCurrentUser();
-    if (user) {
-      setCurrentUser(user);
-    }
-    setLoading(false);
+    const checkUser = async () => {
+      try {
+        if (authService.isAuthenticated()) {
+          const user = await authService.getCurrentUser();
+          if (user) {
+            setCurrentUser(user);
+          }
+        }
+      } catch (error) {
+        console.error('Error checking authentication:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkUser();
   }, []);
 
   const login = async (email, password) => {
     try {
-      const user = await mockAuthService.login(email, password);
+      const user = await authService.login(email, password);
       setCurrentUser(user);
-      mockAuthService.setCurrentUser(user);
       
       // Navigate based on user type
       if (user.userType === 'tailor') {
@@ -47,9 +57,8 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (userData) => {
     try {
-      const user = await mockAuthService.register(userData);
+      const user = await authService.register(userData);
       setCurrentUser(user);
-      mockAuthService.setCurrentUser(user);
       
       // Navigate based on user type
       if (user.userType === 'tailor') {
@@ -66,9 +75,8 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     try {
-      await mockAuthService.logout();
+      await authService.logout();
       setCurrentUser(null);
-      mockAuthService.setCurrentUser(null);
       navigate('/login');
     } catch (error) {
       console.error('Logout error:', error);

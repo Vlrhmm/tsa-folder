@@ -1,0 +1,169 @@
+// API configuration
+const API_BASE_URL = 'http://127.0.0.1:8000/api';
+
+// API client class for handling HTTP requests
+class ApiClient {
+  constructor(baseURL = API_BASE_URL) {
+    this.baseURL = baseURL;
+  }
+
+  // Get authorization headers if token exists
+  getAuthHeaders() {
+    const token = localStorage.getItem('auth_token');
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
+  // Generic request method
+  async request(endpoint, options = {}) {
+    const url = `${this.baseURL}${endpoint}`;
+    
+    const config = {
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        ...this.getAuthHeaders(),
+        ...options.headers,
+      },
+      ...options,
+    };
+
+    try {
+      const response = await fetch(url, config);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || data.message || 'An error occurred');
+      }
+
+      return data;
+    } catch (error) {
+      console.error('API Request Error:', error);
+      throw error;
+    }
+  }
+
+  // GET request
+  async get(endpoint, options = {}) {
+    return this.request(endpoint, {
+      method: 'GET',
+      ...options,
+    });
+  }
+
+  // POST request
+  async post(endpoint, data, options = {}) {
+    return this.request(endpoint, {
+      method: 'POST',
+      body: JSON.stringify(data),
+      ...options,
+    });
+  }
+
+  // PUT request
+  async put(endpoint, data, options = {}) {
+    return this.request(endpoint, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+      ...options,
+    });
+  }
+
+  // DELETE request
+  async delete(endpoint, options = {}) {
+    return this.request(endpoint, {
+      method: 'DELETE',
+      ...options,
+    });
+  }
+}
+
+// Create API client instance
+const apiClient = new ApiClient();
+
+// Authentication service that replaces mockAuth.js
+export const authService = {
+  // Login user
+  login: async (email, password) => {
+    const response = await apiClient.post('/auth/login', { email, password });
+    
+    // Store token in localStorage
+    if (response.token) {
+      localStorage.setItem('auth_token', response.token);
+    }
+
+    return response.user;
+  },
+
+  // Register new user
+  register: async (userData) => {
+    const response = await apiClient.post('/auth/register', {
+      name: userData.name,
+      email: userData.email,
+      password: userData.password,
+      password_confirmation: userData.password, // Laravel requires password confirmation
+      user_type: userData.userType, // Convert from camelCase to snake_case
+    });
+
+    // Store token in localStorage
+    if (response.token) {
+      localStorage.setItem('auth_token', response.token);
+    }
+
+    return response.user;
+  },
+
+  // Logout user
+  logout: async () => {
+    try {
+      await apiClient.post('/auth/logout');
+    } catch (error) {
+      // Even if API logout fails, we should clear local storage
+      console.warn('API logout failed:', error);
+    } finally {
+      localStorage.removeItem('auth_token');
+    }
+  },
+
+  // Get current user from API
+  getCurrentUser: async () => {
+    const token = localStorage.getItem('auth_token');
+    if (!token) return null;
+
+    try {
+      const response = await apiClient.get('/auth/me');
+      return response.user;
+    } catch (error) {
+      // Token might be expired or invalid, remove it
+      localStorage.removeItem('auth_token');
+      return null;
+    }
+  },
+
+  // Get current user from localStorage (synchronous, for initial app load)
+  getCurrentUserSync: () => {
+    const token = localStorage.getItem('auth_token');
+    return token ? { isAuthenticated: true } : null;
+  },
+
+  // Refresh JWT token
+  refreshToken: async () => {
+    try {
+      const response = await apiClient.post('/auth/refresh');
+      if (response.token) {
+        localStorage.setItem('auth_token', response.token);
+      }
+      return response;
+    } catch (error) {
+      localStorage.removeItem('auth_token');
+      throw error;
+    }
+  },
+
+  // Check if user has valid token
+  isAuthenticated: () => {
+    return !!localStorage.getItem('auth_token');
+  }
+};
+
+// Export API client for other services
+export default apiClient;
