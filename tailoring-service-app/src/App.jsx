@@ -14,6 +14,8 @@ import LoginPage from './pages/auth/LoginPage';
 import Register from './components/auth/Register';
 import ForgotPassword from './components/auth/ForgotPassword';
 import CreateCustomization from './components/CreateCustomization';
+import TailorOrders from "./pages/tailor/orders";
+
 import { 
   tailorData, 
   tailors, 
@@ -100,7 +102,7 @@ const DashboardLayout = () => {
         case 'customers':
           return <div className="p-4">Customers Management (Coming Soon)</div>;
         case 'orders':
-          return <div className="p-4">Orders Management (Coming Soon)</div>;
+          return <TailorOrders  />;
         case 'suppliers':
           return <div className="p-4">Suppliers Management (Coming Soon)</div>;
         case 'website':
@@ -133,6 +135,8 @@ const DashboardLayout = () => {
               onDelete={handleDeleteCustomization}
             />
           );
+        
+
         case 'orders':
           return <CustomerOrders />;
         case 'profile':
