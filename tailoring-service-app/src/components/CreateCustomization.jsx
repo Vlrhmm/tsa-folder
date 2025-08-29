@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, Upload, Save, ShoppingBag } from 'lucide-react';
 import { OUTFIT_CUSTOMIZATION_CONFIG } from '../data/sampleData';
 import { fabricData } from '../data/fabricData';
@@ -25,6 +25,8 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
   
   const [currentFabric, setCurrentFabric] = useState(fabricData.fabrics[2]); // Default to Silk
   const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  const inspirationFileInputRef = useRef(null);
 
 
   useEffect(() => {
@@ -87,8 +89,15 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
         color: formData.color,
         measurements: formData.measurements,
         fabricType: formData.fabricType,
-        notes: formData.notes
-      }
+        notes: formData.notes,
+        inspirationImage: customUploads.inspiration ? {
+          name: customUploads.inspiration.name,
+          size: customUploads.inspiration.size,
+          type: customUploads.inspiration.type,
+          lastModified: customUploads.inspiration.lastModified
+        } : null
+      },
+      customUploads: customUploads
     };
 
     onSave?.(customizationData);
@@ -140,6 +149,10 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
   const handleFabricSelection = (fabric) => {
     setCurrentFabric(fabric);
     closeModal();
+  };
+
+  const triggerInspirationUpload = () => {
+    inspirationFileInputRef.current?.click();
   };
 
 
@@ -254,7 +267,7 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                       <div className="font-medium text-sm">{sleeve.label}</div>
                     </button>
                   ))}
-                  <button className="p-4 border-2 border-dashed border-gray-300 rounded-lg text-center hover:border-gray-400 transition-colors">
+                  {/* <button className="p-4 border-2 border-dashed border-gray-300 rounded-lg text-center hover:border-gray-400 transition-colors">
                     <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
                     <div className="font-medium text-sm text-gray-600">Upload Custom</div>
                     <input
@@ -263,7 +276,7 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                       onChange={(e) => handleFileUpload('sleeves', e)}
                       className="hidden"
                     />
-                  </button>
+                  </button> */}
                 </div>
               </div>
             )}
@@ -287,7 +300,7 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                       <div className="font-medium text-sm">{neckline.label}</div>
                     </button>
                   ))}
-                  <button className="p-4 border-2 border-dashed border-gray-300 rounded-lg text-center hover:border-gray-400 transition-colors">
+                  {/* <button className="p-4 border-2 border-dashed border-gray-300 rounded-lg text-center hover:border-gray-400 transition-colors">
                     <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
                     <div className="font-medium text-sm text-gray-600">Upload Custom</div>
                     <input
@@ -296,7 +309,7 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                       onChange={(e) => handleFileUpload('neckline', e)}
                       className="hidden"
                     />
-                  </button>
+                  </button> */}
                 </div>
               </div>
             )}
@@ -324,7 +337,7 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
             )}
 
             {/* Available Colors */}
-            {currentConfig.sections.includes('colors') && (
+            {/* {currentConfig.sections.includes('colors') && (
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Available Colors</h3>
                 <div className="flex gap-3">
@@ -353,7 +366,7 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                   />
                 </div>
               </div>
-            )}
+            )} */}
 
             {/* Measurements */}
             {currentConfig.sections.includes('measurements') && (
@@ -465,21 +478,62 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                   rows={4}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-4"
                 />
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                  <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-                  <p className="text-sm text-gray-600">
-                    Upload an image that captures the overall aesthetic or mood you're aiming for
-                  </p>
-                  <button className="mt-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-                    Upload Inspiration Image
-                  </button>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleFileUpload('inspiration', e)}
-                    className="hidden"
-                  />
-                </div>
+                {!customUploads.inspiration ? (
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                    <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                    <p className="text-sm text-gray-600">
+                      Upload an image that captures the overall aesthetic or mood you're aiming for
+                    </p>
+                    <button 
+                      onClick={triggerInspirationUpload}
+                      className="mt-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                    >
+                      Upload Inspiration Image
+                    </button>
+                    <input
+                      ref={inspirationFileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleFileUpload('inspiration', e)}
+                      className="hidden"
+                    />
+                  </div>
+                ) : (
+                  <div className="border border-gray-300 rounded-lg p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <h4 className="text-sm font-medium text-gray-700">Inspiration Image</h4>
+                      <button
+                        onClick={() => setCustomUploads(prev => ({ ...prev, inspiration: null }))}
+                        className="text-red-600 hover:text-red-700 text-sm"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <div className="mb-3">
+                      <img
+                        src={URL.createObjectURL(customUploads.inspiration)}
+                        alt="Inspiration"
+                        className="max-w-full h-48 object-cover rounded-lg mx-auto"
+                      />
+                    </div>
+                    <p className="text-sm text-gray-600 mb-2">
+                      {customUploads.inspiration.name}
+                    </p>
+                    <button 
+                      onClick={triggerInspirationUpload}
+                      className="w-full bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors"
+                    >
+                      Change Image
+                    </button>
+                    <input
+                      ref={inspirationFileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleFileUpload('inspiration', e)}
+                      className="hidden"
+                    />
+                  </div>
+                )}
               </div>
             )}
           </div>
