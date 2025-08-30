@@ -165,5 +165,137 @@ export const authService = {
   }
 };
 
+// Customization service for managing custom designs
+export const customizationService = {
+  // Get all customizations for the current user
+  getCustomizations: async (filters = {}) => {
+    const queryParams = new URLSearchParams();
+    if (filters.status) queryParams.append('status', filters.status);
+    if (filters.outfit_type) queryParams.append('outfit_type', filters.outfit_type);
+    
+    const endpoint = `/customizations${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+    const response = await apiClient.get(endpoint);
+    return response.data || response; // Handle different response structures
+  },
+
+  // Get a specific customization by ID
+  getCustomization: async (id) => {
+    const response = await apiClient.get(`/customizations/${id}`);
+    return response.data || response;
+  },
+
+  // Create a new customization
+  createCustomization: async (customizationData) => {
+    // Transform frontend data to backend format
+    const backendData = {
+      name: customizationData.name,
+      outfit_type: customizationData.outfitType,
+      status: 'draft',
+      sleeves: customizationData.sleeves,
+      neckline: customizationData.neckline,
+      corset: customizationData.corset,
+      color: customizationData.color,
+      measurements: customizationData.measurements,
+      fabric_data: {
+        type: customizationData.fabricType,
+        custom_fabric_id: customizationData.customFabricId || null
+      },
+      notes: customizationData.notes
+    };
+
+    const response = await apiClient.post('/customizations', backendData);
+    return response.data || response;
+  },
+
+  // Update an existing customization
+  updateCustomization: async (id, customizationData) => {
+    const backendData = {
+      name: customizationData.name,
+      outfit_type: customizationData.outfitType,
+      status: customizationData.status || 'draft',
+      sleeves: customizationData.sleeves,
+      neckline: customizationData.neckline,
+      corset: customizationData.corset,
+      color: customizationData.color,
+      measurements: customizationData.measurements,
+      fabric_data: {
+        type: customizationData.fabricType,
+        custom_fabric_id: customizationData.customFabricId || null
+      },
+      notes: customizationData.notes
+    };
+
+    const response = await apiClient.put(`/customizations/${id}`, backendData);
+    return response.data || response;
+  },
+
+  // Delete a customization
+  deleteCustomization: async (id) => {
+    return await apiClient.delete(`/customizations/${id}`);
+  },
+
+  // Upload images for a customization
+  uploadCustomizationImages: async (id, images) => {
+    const formData = new FormData();
+    images.forEach((image, index) => {
+      formData.append(`images[${index}]`, image);
+    });
+
+    const response = await apiClient.request(`/customizations/${id}/images`, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        // Don't set Content-Type for FormData, let browser set it
+        ...apiClient.getAuthHeaders()
+      }
+    });
+    
+    return response.data || response;
+  },
+
+  // Delete a customization image
+  deleteCustomizationImage: async (customizationId, imageId) => {
+    return await apiClient.delete(`/customizations/${customizationId}/images/${imageId}`);
+  }
+};
+
+// Utility functions for data transformation
+export const transformBackendCustomization = (backendCustomization) => {
+  return {
+    id: backendCustomization.id,
+    name: backendCustomization.name,
+    outfitType: backendCustomization.outfit_type,
+    status: backendCustomization.status,
+    createdDate: new Date(backendCustomization.created_at).toISOString().split('T')[0],
+    lastModified: new Date(backendCustomization.updated_at).toISOString().split('T')[0],
+    configuration: {
+      outfitType: backendCustomization.outfit_type,
+      sleeves: backendCustomization.sleeves,
+      neckline: backendCustomization.neckline,
+      corset: backendCustomization.corset,
+      color: backendCustomization.color,
+      measurements: backendCustomization.measurements,
+      fabricType: backendCustomization.fabric_data?.type || 'silk',
+      notes: backendCustomization.notes
+    },
+    images: backendCustomization.images || []
+  };
+};
+
+export const transformFrontendCustomization = (frontendCustomization) => {
+  return {
+    name: frontendCustomization.name,
+    outfitType: frontendCustomization.outfitType || frontendCustomization.configuration?.outfitType,
+    sleeves: frontendCustomization.sleeves || frontendCustomization.configuration?.sleeves,
+    neckline: frontendCustomization.neckline || frontendCustomization.configuration?.neckline,
+    corset: frontendCustomization.corset || frontendCustomization.configuration?.corset,
+    color: frontendCustomization.color || frontendCustomization.configuration?.color,
+    measurements: frontendCustomization.measurements || frontendCustomization.configuration?.measurements,
+    fabricType: frontendCustomization.fabricType || frontendCustomization.configuration?.fabricType,
+    notes: frontendCustomization.notes || frontendCustomization.configuration?.notes,
+    status: frontendCustomization.status || 'draft'
+  };
+};
+
 // Export API client for other services
 export default apiClient;

@@ -1,15 +1,66 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import CustomizationCard from '../../partials/cards/CustomizationCard';
 import Button from '../../partials/ui/Button';
+import LoadingSpinner from '../../partials/ui/LoadingSpinner';
+import { customizationService, transformBackendCustomization } from '../../services/api';
 
-const CustomizationsPage = ({ customizations, onCreateNew, onEdit, onView, onDelete }) => {
+const CustomizationsPage = ({ onCreateNew, onEdit, onView, onDelete }) => {
   const [filter, setFilter] = useState('all');
+  const [customizations, setCustomizations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Fetch customizations on component mount
+  useEffect(() => {
+    fetchCustomizations();
+  }, []);
+
+  const fetchCustomizations = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Fetch from API with optional filter
+      const filters = filter !== 'all' ? { status: filter } : {};
+      const response = await customizationService.getCustomizations(filters);
+      
+      // Transform backend data to frontend format
+      const transformedData = response.map(transformBackendCustomization);
+      setCustomizations(transformedData);
+    } catch (err) {
+      console.error('Error fetching customizations:', err);
+      setError('Failed to load customizations. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Refetch when filter changes
+  useEffect(() => {
+    if (!loading) {
+      fetchCustomizations();
+    }
+  }, [filter]);
 
   const filteredCustomizations = customizations.filter(custom => {
     if (filter === 'all') return true;
     return custom.status === filter;
   });
+
+  // Handle delete with API call
+  const handleDelete = async (customizationId) => {
+    if (window.confirm('Are you sure you want to delete this customization?')) {
+      try {
+        await customizationService.deleteCustomization(customizationId);
+        setCustomizations(prev => prev.filter(c => c.id !== customizationId));
+        if (onDelete) onDelete(customizationId);
+      } catch (err) {
+        console.error('Error deleting customization:', err);
+        setError('Failed to delete customization. Please try again.');
+      }
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -47,35 +98,61 @@ const CustomizationsPage = ({ customizations, onCreateNew, onEdit, onView, onDel
         ))}
       </div>
 
-      {/* Customizations Grid */}
-      {filteredCustomizations.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="w-24 h-24 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-4">
-            <Plus className="h-8 w-8 text-gray-400" />
-          </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No customizations found</h3>
-          <p className="text-gray-600 mb-4">
-            {filter === 'all' 
-              ? "You haven't created any customizations yet." 
-              : `No ${filter.replace('_', ' ')} customizations found.`
-            }
-          </p>
-          <Button onClick={onCreateNew}>
-            Create Your First Design
-          </Button>
+      {/* Error Message */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <p className="text-red-600">{error}</p>
+          <button
+            onClick={() => {
+              setError(null);
+              fetchCustomizations();
+            }}
+            className="text-red-700 hover:text-red-800 font-medium mt-2"
+          >
+            Try Again
+          </button>
+        </div>
+      )}
+
+      {/* Loading State */}
+      {loading ? (
+        <div className="flex justify-center items-center py-12">
+          <LoadingSpinner />
+          <span className="ml-3 text-gray-600">Loading your customizations...</span>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredCustomizations.map((customization) => (
-            <CustomizationCard
-              key={customization.id}
-              customization={customization}
-              onView={onView}
-              onEdit={onEdit}
-              onDelete={onDelete}
-            />
-          ))}
-        </div>
+        <>
+          {/* Customizations Grid */}
+          {filteredCustomizations.length === 0 ? (
+            <div className="text-center py-12">
+              <div className="w-24 h-24 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                <Plus className="h-8 w-8 text-gray-400" />
+              </div>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No customizations found</h3>
+              <p className="text-gray-600 mb-4">
+                {filter === 'all' 
+                  ? "You haven't created any customizations yet." 
+                  : `No ${filter.replace('_', ' ')} customizations found.`
+                }
+              </p>
+              <Button onClick={onCreateNew}>
+                Create Your First Design
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {filteredCustomizations.map((customization) => (
+                <CustomizationCard
+                  key={customization.id}
+                  customization={customization}
+                  onView={onView}
+                  onEdit={onEdit}
+                  onDelete={handleDelete}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

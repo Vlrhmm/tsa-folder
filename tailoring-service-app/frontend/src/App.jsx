@@ -19,17 +19,17 @@ import {
   tailors, 
   orders, 
   tailorNavItems, 
-  customerNavItems,
-  customizations 
+  customerNavItems
 } from './data/sampleData';
 import { useAuth } from './context/AuthContext';
+import { customizationService, transformFrontendCustomization } from './services/api';
 
 // Main Dashboard Layout Component
 const DashboardLayout = () => {
   const [activeSection, setActiveSection] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedTailor, setSelectedTailor] = useState(null);
-  const [customizationsData, setCustomizationsData] = useState(customizations);
+  // Removed customizationsData state - now fetched directly in CustomizationsPage
   const [customizationView, setCustomizationView] = useState('list'); // 'list' or 'create' or 'edit'
   const [editingCustomization, setEditingCustomization] = useState(null);
   const { currentUser } = useAuth();
@@ -69,22 +69,32 @@ const DashboardLayout = () => {
     setEditingCustomization(customization);
   };
 
-  const handleDeleteCustomization = (customizationId) => {
-    if (window.confirm('Are you sure you want to delete this customization?')) {
-      setCustomizationsData(prev => prev.filter(c => c.id !== customizationId));
-    }
+  const handleDeleteCustomization = async (customizationId) => {
+    // Delete is now handled directly in CustomizationsPage
+    // This handler is kept for compatibility but may not be used
   };
 
-  const handleSaveCustomization = (customizationData) => {
-    if (editingCustomization) {
-      setCustomizationsData(prev => 
-        prev.map(c => c.id === customizationData.id ? customizationData : c)
-      );
-    } else {
-      setCustomizationsData(prev => [...prev, customizationData]);
+  const handleSaveCustomization = async (customizationData) => {
+    try {
+      const transformedData = transformFrontendCustomization(customizationData);
+      
+      if (editingCustomization) {
+        // Update existing customization
+        await customizationService.updateCustomization(editingCustomization.id, transformedData);
+      } else {
+        // Create new customization
+        await customizationService.createCustomization(transformedData);
+      }
+      
+      // Navigate back to list view
+      setCustomizationView('list');
+      setEditingCustomization(null);
+      
+    } catch (error) {
+      console.error('Error saving customization:', error);
+      // Let the CreateCustomization component handle the error display
+      throw error;
     }
-    setCustomizationView('list');
-    setEditingCustomization(null);
   };
 
   const handleBackToCustomizations = () => {
@@ -126,7 +136,6 @@ const DashboardLayout = () => {
           }
           return (
             <CustomizationsPage
-              customizations={customizationsData}
               onCreateNew={handleCreateNewCustomization}
               onEdit={handleEditCustomization}
               onView={handleViewCustomization}

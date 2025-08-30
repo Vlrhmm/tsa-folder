@@ -33,6 +33,9 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
     imagePreview: null
   });
   
+  const [validationErrors, setValidationErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
   const inspirationFileInputRef = useRef(null);
   const customFabricFileInputRef = useRef(null);
 
@@ -121,16 +124,54 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
     }
   };
 
-  const handleSave = () => {
-    const customizationData = {
-      id: existingCustomization?.id || Date.now(),
-      name: formData.name || `${OUTFIT_CUSTOMIZATION_CONFIG[formData.outfitType].label} Design`,
-      outfitType: formData.outfitType,
-      status: existingCustomization?.status || 'draft',
-      createdDate: existingCustomization?.createdDate || new Date().toISOString().split('T')[0],
-      lastModified: new Date().toISOString().split('T')[0],
-      configuration: {
+  const validateForm = () => {
+    const errors = {};
+
+    // Validate design name
+    if (!formData.name || formData.name.trim().length === 0) {
+      errors.name = 'Design name is required';
+    } else if (formData.name.trim().length < 3) {
+      errors.name = 'Design name must be at least 3 characters long';
+    } else if (formData.name.trim().length > 50) {
+      errors.name = 'Design name must not exceed 50 characters';
+    }
+
+    // Validate measurements - ensure required measurements are filled
+    const currentConfig = OUTFIT_CUSTOMIZATION_CONFIG[formData.outfitType];
+    const requiredMeasurements = currentConfig.measurements.filter(m => m.required);
+    
+    requiredMeasurements.forEach(measurement => {
+      const value = formData.measurements[measurement.key];
+      if (!value || value.trim().length === 0) {
+        if (!errors.measurements) errors.measurements = {};
+        errors.measurements[measurement.key] = `${measurement.label} is required`;
+      } else if (isNaN(value) || parseFloat(value) <= 0) {
+        if (!errors.measurements) errors.measurements = {};
+        errors.measurements[measurement.key] = `${measurement.label} must be a positive number`;
+      }
+    });
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSave = async () => {
+    if (isSubmitting) return;
+
+    if (!validateForm()) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    try {
+      const customizationData = {
+        id: existingCustomization?.id || Date.now(),
+        name: formData.name.trim(),
         outfitType: formData.outfitType,
+        status: existingCustomization?.status || 'draft',
+        createdDate: existingCustomization?.createdDate || new Date().toISOString().split('T')[0],
+        lastModified: new Date().toISOString().split('T')[0],
         sleeves: formData.sleeves,
         neckline: formData.neckline,
         corset: formData.corset,
@@ -138,19 +179,34 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
         measurements: formData.measurements,
         fabricType: formData.fabricType,
         notes: formData.notes,
-        inspirationImages: customUploads.inspiration && customUploads.inspiration.length > 0 
-          ? customUploads.inspiration.map(image => ({
-              name: image.name,
-              size: image.size,
-              type: image.type,
-              lastModified: image.lastModified
-            }))
-          : []
-      },
-      customUploads: customUploads
-    };
+        configuration: {
+          outfitType: formData.outfitType,
+          sleeves: formData.sleeves,
+          neckline: formData.neckline,
+          corset: formData.corset,
+          color: formData.color,
+          measurements: formData.measurements,
+          fabricType: formData.fabricType,
+          notes: formData.notes,
+          inspirationImages: customUploads.inspiration && customUploads.inspiration.length > 0 
+            ? customUploads.inspiration.map(image => ({
+                name: image.name,
+                size: image.size,
+                type: image.type,
+                lastModified: image.lastModified
+              }))
+            : []
+        },
+        customUploads: customUploads
+      };
 
-    onSave?.(customizationData);
+      await onSave?.(customizationData);
+    } catch (error) {
+      console.error('Error saving customization:', error);
+      setValidationErrors({ general: 'Failed to save customization. Please try again.' });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const currentConfig = OUTFIT_CUSTOMIZATION_CONFIG[formData.outfitType];
@@ -282,19 +338,34 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
               </h1>
             </div>
             <div className="flex gap-3">
+              {validationErrors.general && (
+                <div className="flex-1 bg-red-50 border border-red-200 rounded-lg px-4 py-2">
+                  <p className="text-red-600 text-sm">{validationErrors.general}</p>
+                </div>
+              )}
               <button
                 onClick={handleSave}
-                className="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
+                disabled={isSubmitting}
+                className={`border px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                  isSubmitting 
+                    ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed' 
+                    : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
+                }`}
               >
                 <Save className="h-4 w-4" />
-                Save Design
+                {isSubmitting ? 'Saving...' : 'Save Design'}
               </button>
               <button
                 onClick={handleSave}
-                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+                disabled={isSubmitting}
+                className={`px-6 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                  isSubmitting 
+                    ? 'bg-gray-400 text-white cursor-not-allowed' 
+                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                }`}
               >
                 <ShoppingBag className="h-4 w-4" />
-                Proceed to Order
+                {isSubmitting ? 'Processing...' : 'Proceed to Order'}
               </button>
             </div>
           </div>
@@ -328,10 +399,21 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
               <input
                 type="text"
                 value={formData.name}
-                onChange={(e) => handleInputChange('name', e.target.value)}
+                onChange={(e) => {
+                  handleInputChange('name', e.target.value);
+                  // Clear validation error when user starts typing
+                  if (validationErrors.name) {
+                    setValidationErrors(prev => ({ ...prev, name: undefined }));
+                  }
+                }}
                 placeholder="Enter a name for your design..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  validationErrors.name ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                }`}
               />
+              {validationErrors.name && (
+                <p className="text-red-600 text-sm mt-2">{validationErrors.name}</p>
+              )}
             </div>
 
             {/* Outfit Type Selection */}
