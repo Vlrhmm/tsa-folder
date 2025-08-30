@@ -148,31 +148,30 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
   const currentConfig = OUTFIT_CUSTOMIZATION_CONFIG[formData.outfitType];
 
   const outfitTypes = [
-    { id: 'dress', label: 'Dress', icon: '👗' },
-    { id: 'blouse', label: 'Blouse', icon: '👚' },
-    { id: 'skirt', label: 'Skirt', icon: '👗' },
-    { id: 'trousers', label: 'Trousers', icon: '👖' }
+    { id: 'dress', label: 'Dress', image: 'https://placehold.co/64x64/e0e7ff/6366f1?text=Dress&font=roboto' },
+    { id: 'blouse', label: 'Blouse', image: 'https://placehold.co/64x64/ecfdf5/22c55e?text=Blouse&font=roboto' },
+    { id: 'skirt', label: 'Skirt', image: 'https://placehold.co/64x64/fef3c7/f59e0b?text=Skirt&font=roboto' },
+    { id: 'trousers', label: 'Trousers', image: 'https://placehold.co/64x64/f3e8ff/a855f7?text=Pants&font=roboto' }
   ];
 
   const sleeveOptions = [
-    { id: 'cap', label: 'Cap Sleeve', image: '👔' },
-    { id: 'long', label: 'Long Sleeve', image: '👕' },
-    { id: 'short', label: 'Short Sleeve', image: '👚' },
-    { id: 'bell', label: 'Bell Sleeve', image: '👘' }
+    { id: 'cap', label: 'Cap Sleeve', image: 'https://placehold.co/64x64/ddd6fe/8b5cf6?text=Cap&font=roboto' },
+    { id: 'long', label: 'Long Sleeve', image: 'https://placehold.co/64x64/dcfce7/16a34a?text=Long&font=roboto' },
+    { id: 'short', label: 'Short Sleeve', image: 'https://placehold.co/64x64/fed7d7/f56565?text=Short&font=roboto' },
+    { id: 'bell', label: 'Bell Sleeve', image: 'https://placehold.co/64x64/fdf2f8/ec4899?text=Bell&font=roboto' }
   ];
 
   const necklineOptions = [
-    { id: 'v-neck', label: 'V-Neck', image: '✌️' },
-    { id: 'round', label: 'Round Neck', image: '⭕' },
-    { id: 'sweetheart', label: 'Sweetheart', image: '💖' },
-    { id: 'boat', label: 'Boat Neck', image: '🚢' }
+    { id: 'v-neck', label: 'V-Neck', image: 'https://placehold.co/64x64/fee2e2/dc2626?text=V-Neck&font=roboto' },
+    { id: 'round', label: 'Round Neck', image: 'https://placehold.co/64x64/eff6ff/2563eb?text=Round&font=roboto' },
+    { id: 'sweetheart', label: 'Sweetheart', image: 'https://placehold.co/64x64/fef7cd/ca8a04?text=Heart&font=roboto' },
+    { id: 'boat', label: 'Boat Neck', image: 'https://placehold.co/64x64/f0fdf4/15803d?text=Boat&font=roboto' }
   ];
 
   const corsetOptions = [
-    { id: 'boned', label: 'Boned' },
-    { id: 'overbust', label: 'Overbust' },
-    { id: 'underbust', label: 'Underbust' },
-    { id: 'other', label: 'Other (Upload Image)' }
+    { id: 'boned', label: 'Boned', image: 'https://placehold.co/64x64/f3e8ff/a855f7?text=Boned&font=roboto' },
+    { id: 'overbust', label: 'Overbust', image: 'https://placehold.co/64x64/fdf2f8/ec4899?text=Over&font=roboto' },
+    { id: 'underbust', label: 'Underbust', image: 'https://placehold.co/64x64/e0e7ff/6366f1?text=Under&font=roboto' }
   ];
 
   const availableColors = [
@@ -290,7 +289,7 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                         : 'border-gray-200 hover:border-gray-300'
                     }`}
                   >
-                    <div className="text-2xl mb-2">{type.icon}</div>
+                    <img src={type.image} alt={type.label} className="w-12 h-12 mx-auto mb-2 rounded" />
                     <div className="font-medium">{type.label}</div>
                   </button>
                 ))}
@@ -312,20 +311,10 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                           : 'border-gray-200 hover:border-gray-300'
                       }`}
                     >
-                      <div className="text-2xl mb-2">{sleeve.image}</div>
+                      <img src={sleeve.image} alt={sleeve.label} className="w-12 h-12 mx-auto mb-2 rounded" />
                       <div className="font-medium text-sm">{sleeve.label}</div>
                     </button>
                   ))}
-                  {/* <button className="p-4 border-2 border-dashed border-gray-300 rounded-lg text-center hover:border-gray-400 transition-colors">
-                    <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-                    <div className="font-medium text-sm text-gray-600">Upload Custom</div>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handleFileUpload('sleeves', e)}
-                      className="hidden"
-                    />
-                  </button> */}
                 </div>
               </div>
             )}
@@ -345,20 +334,10 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                           : 'border-gray-200 hover:border-gray-300'
                       }`}
                     >
-                      <div className="text-2xl mb-2">{neckline.image}</div>
+                      <img src={neckline.image} alt={neckline.label} className="w-12 h-12 mx-auto mb-2 rounded" />
                       <div className="font-medium text-sm">{neckline.label}</div>
                     </button>
                   ))}
-                  {/* <button className="p-4 border-2 border-dashed border-gray-300 rounded-lg text-center hover:border-gray-400 transition-colors">
-                    <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-                    <div className="font-medium text-sm text-gray-600">Upload Custom</div>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handleFileUpload('neckline', e)}
-                      className="hidden"
-                    />
-                  </button> */}
                 </div>
               </div>
             )}
@@ -369,53 +348,23 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Corset Style</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {corsetOptions.map((corset) => (
-                    <label key={corset.id} className="flex items-center">
-                      <input
-                        type="radio"
-                        name="corset"
-                        value={corset.id}
-                        checked={formData.corset === corset.id}
-                        onChange={(e) => handleInputChange('corset', e.target.value)}
-                        className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
-                      />
-                      <span className="ml-2 text-sm text-gray-700">{corset.label}</span>
-                    </label>
+                    <button
+                      key={corset.id}
+                      onClick={() => handleInputChange('corset', corset.id)}
+                      className={`p-4 border-2 rounded-lg text-center transition-all duration-200 ${
+                        formData.corset === corset.id
+                          ? 'border-blue-500 bg-blue-50 text-blue-700'
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      <img src={corset.image} alt={corset.label} className="w-12 h-12 mx-auto mb-2 rounded" />
+                      <div className="font-medium text-sm">{corset.label}</div>
+                    </button>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Available Colors */}
-            {/* {currentConfig.sections.includes('colors') && (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Available Colors</h3>
-                <div className="flex gap-3">
-                  {availableColors.map((color) => (
-                    <button
-                      key={color}
-                      onClick={() => handleInputChange('color', color)}
-                      className={`w-12 h-12 rounded-full border-2 transition-all duration-200 ${
-                        formData.color === color
-                          ? 'border-gray-800 scale-110'
-                          : 'border-gray-200 hover:scale-105'
-                      }`}
-                      style={{ backgroundColor: color }}
-                    />
-                  ))}
-                </div>
-                <div className="mt-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Custom Color
-                  </label>
-                  <input
-                    type="color"
-                    value={formData.color}
-                    onChange={(e) => handleInputChange('color', e.target.value)}
-                    className="w-16 h-10 border border-gray-300 rounded"
-                  />
-                </div>
-              </div>
-            )} */}
 
             {/* Measurements */}
             {currentConfig.sections.includes('measurements') && (
@@ -442,78 +391,86 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
 
             {/* Fabric Type */}
             {currentConfig.sections.includes('fabric') && (
-              <div className="p-6 bg-white border border-gray-200 rounded-xl shadow-md max-w-lg mx-auto md:max-w-xl lg:max-w-2xl">
-              <div className="flex items-center justify-between mb-5">
-                <h3 className="text-base font-semibold text-gray-800">Selected Fabric</h3>
-                <button
-                  className="text-blue-600 text-sm underline px-2 py-1 rounded-md transition-colors duration-200 hover:bg-blue-50"
-                  onClick={openModal}
-                >
-                  Change
-                </button>
-              </div>
-        
-              <div className="flex gap-4 mb-5 flex-col items-center text-center sm:flex-row sm:text-left sm:items-start">
-                <img
-                  id="fabric-image"
-                  className="w-full sm:w-20 h-auto sm:h-16 rounded-lg object-cover border border-gray-200"
-                  src={currentFabric.image_link}
-                  alt={currentFabric.name}
-                />
-                <div className="flex-1">
-                  <div id="fabric-name" className="text-xl font-semibold text-gray-800 mb-1">{currentFabric.name}</div>
-                  <div id="fabric-price" className="text-lg text-blue-600 font-medium mb-2">
-                    ${currentFabric.dummy_price_per_yard.toFixed(2)} per yard
-                  </div>
-                  <div id="fabric-tags" className="flex flex-wrap gap-2 justify-center sm:justify-start">
-                    {currentFabric.tags.map((tag, index) => (
-                      <span key={index} className="bg-gray-200 text-gray-600 text-xs font-medium px-2 py-1 rounded-full">{tag}</span>
-                    ))}
-                  </div>
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900">Selected Fabric</h3>
+                  <button
+                    className="text-blue-600 text-sm font-medium hover:text-blue-700 transition-colors"
+                    onClick={openModal}
+                  >
+                    Change Fabric
+                  </button>
                 </div>
-              </div>
         
-              <div className="bg-gray-50 border-l-4 border-blue-600 rounded-lg p-4">
-                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Description</div>
-                <div id="fabric-description" className="text-sm leading-relaxed text-gray-700">
-                  {currentFabric.description}
-                </div>
-              </div>
-        
-              {isModalOpen && (
-                <div className="fixed inset-0 bg-white/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                  <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex items-center justify-between p-6 pb-0 border-b border-gray-200">
-                      <h2 className="text-2xl font-semibold text-gray-800">Select Fabric</h2>
-                      <button className="text-gray-500 text-3xl font-thin p-2 rounded-full hover:bg-gray-100" onClick={closeModal}>&times;</button>
+                <div className="flex gap-4 mb-4">
+                  <img
+                    className="w-20 h-16 rounded-lg object-cover border border-gray-200 flex-shrink-0"
+                    src={currentFabric.image_link}
+                    alt={currentFabric.name}
+                  />
+                  <div className="flex-1">
+                    <div className="font-semibold text-gray-900 mb-1">{currentFabric.name}</div>
+                    <div className="text-blue-600 font-medium mb-2">
+                      ${currentFabric.dummy_price_per_yard.toFixed(2)} per yard
                     </div>
-                    <div className="p-6 overflow-y-auto flex-1">
-                      <div id="fabric-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                        {fabricData.fabrics.map((fabric, index) => (
-                          <div
-                            key={index}
-                            className={`border-2 border-gray-200 rounded-xl p-4 cursor-pointer transition-all duration-300 transform hover:border-blue-500 hover:shadow-lg hover:-translate-y-0.5 ${currentFabric.name === fabric.name ? 'border-blue-500 bg-blue-50' : ''}`}
-                            onClick={() => handleFabricSelection(fabric)}
-                          >
-                            <img className="w-full h-32 object-cover rounded-lg mb-3" src={fabric.image_link} alt={fabric.name} />
-                            <div className="text-lg font-semibold text-gray-800 mb-1">{fabric.name}</div>
-                            <div className="text-base text-blue-600 font-medium mb-2">
-                              ${fabric.dummy_price_per_yard.toFixed(2)} per yard
-                            </div>
-                            <div className="flex flex-wrap gap-1 mb-3">
-                              {fabric.tags.map((tag, i) => (
-                                <span key={i} className="bg-gray-200 text-gray-600 text-xs font-medium px-1.5 py-0.5 rounded-md">{tag}</span>
-                              ))}
-                            </div>
-                            <div className="text-sm text-gray-600 leading-snug">{fabric.description}</div>
-                          </div>
-                        ))}
+                    <div className="flex flex-wrap gap-1">
+                      {currentFabric.tags.map((tag, index) => (
+                        <span key={index} className="bg-gray-100 text-gray-600 text-xs font-medium px-2 py-1 rounded">{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+        
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Description</div>
+                  <div className="text-sm text-gray-700">
+                    {currentFabric.description}
+                  </div>
+                </div>
+        
+                {isModalOpen && (
+                  <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+                      <div className="flex items-center justify-between p-6 border-b border-gray-200">
+                        <h2 className="text-xl font-semibold text-gray-900">Select Fabric</h2>
+                        <button 
+                          className="text-gray-400 hover:text-gray-600 text-2xl font-light"
+                          onClick={closeModal}
+                        >
+                          ×
+                        </button>
+                      </div>
+                      <div className="p-6 overflow-y-auto flex-1">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                          {fabricData.fabrics.map((fabric, index) => (
+                            <button
+                              key={index}
+                              className={`p-4 border-2 rounded-lg text-left transition-all duration-200 hover:shadow-md ${
+                                currentFabric.name === fabric.name 
+                                  ? 'border-blue-500 bg-blue-50' 
+                                  : 'border-gray-200 hover:border-gray-300'
+                              }`}
+                              onClick={() => handleFabricSelection(fabric)}
+                            >
+                              <img className="w-full h-32 object-cover rounded-lg mb-3" src={fabric.image_link} alt={fabric.name} />
+                              <div className="font-semibold text-gray-900 mb-1">{fabric.name}</div>
+                              <div className="text-blue-600 font-medium mb-2">
+                                ${fabric.dummy_price_per_yard.toFixed(2)} per yard
+                              </div>
+                              <div className="flex flex-wrap gap-1 mb-2">
+                                {fabric.tags.map((tag, i) => (
+                                  <span key={i} className="bg-gray-100 text-gray-600 text-xs font-medium px-2 py-1 rounded">{tag}</span>
+                                ))}
+                              </div>
+                              <div className="text-sm text-gray-600">{fabric.description}</div>
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
             )}
 
             {/* Notes & Inspiration */}
