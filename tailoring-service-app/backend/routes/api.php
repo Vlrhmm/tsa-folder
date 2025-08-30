@@ -3,6 +3,9 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CustomizationController;
+use App\Http\Controllers\Api\CustomFabricController;
+use App\Http\Controllers\Api\FabricController;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,4 +39,21 @@ Route::group([
         Route::post('refresh', [AuthController::class, 'refresh']);
         Route::get('me', [AuthController::class, 'me']);
     });
+});
+
+// Public routes
+Route::get('fabrics', [FabricController::class, 'index']);
+Route::get('fabrics/{fabric}', [FabricController::class, 'show']);
+
+// Protected routes
+Route::middleware('auth:api')->group(function () {
+    // Customizations
+    Route::apiResource('customizations', CustomizationController::class);
+    Route::post('customizations/{customization}/images', [CustomizationController::class, 'uploadImages']);
+    Route::delete('customizations/{customization}/images/{image}', [CustomizationController::class, 'deleteImage']);
+    
+    // Custom fabrics
+    Route::get('custom-fabrics', [CustomFabricController::class, 'index']);
+    Route::post('custom-fabrics/upload', [CustomFabricController::class, 'upload']);
+    Route::delete('custom-fabrics/{customFabricImage}', [CustomFabricController::class, 'destroy']);
 });
