@@ -25,8 +25,16 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
   
   const [currentFabric, setCurrentFabric] = useState(fabricData.fabrics[2]); // Default to Silk
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showCustomFabricForm, setShowCustomFabricForm] = useState(false);
+  const [customFabricData, setCustomFabricData] = useState({
+    name: '',
+    description: '',
+    image: null,
+    imagePreview: null
+  });
   
   const inspirationFileInputRef = useRef(null);
+  const customFabricFileInputRef = useRef(null);
 
 
   useEffect(() => {
@@ -201,6 +209,57 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
       ...prev,
       inspiration: prev.inspiration.filter((_, index) => index !== indexToRemove)
     }));
+  };
+
+  const handleCustomFabricImageUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setCustomFabricData(prev => ({
+          ...prev,
+          image: file,
+          imagePreview: e.target.result
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const triggerCustomFabricUpload = () => {
+    customFabricFileInputRef.current?.click();
+  };
+
+  const handleCustomFabricSave = () => {
+    if (customFabricData.name && customFabricData.image) {
+      const customFabric = {
+        name: customFabricData.name,
+        description: customFabricData.description || `Custom fabric: ${customFabricData.name}`,
+        tags: ['Custom', 'User Upload'],
+        image_link: customFabricData.imagePreview,
+        isCustom: true
+      };
+      
+      setCurrentFabric(customFabric);
+      setShowCustomFabricForm(false);
+      setCustomFabricData({
+        name: '',
+        description: '',
+        image: null,
+        imagePreview: null
+      });
+      closeModal();
+    }
+  };
+
+  const cancelCustomFabric = () => {
+    setShowCustomFabricForm(false);
+    setCustomFabricData({
+      name: '',
+      description: '',
+      image: null,
+      imagePreview: null
+    });
   };
 
 
@@ -410,9 +469,6 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                   />
                   <div className="flex-1">
                     <div className="font-semibold text-gray-900 mb-1">{currentFabric.name}</div>
-                    <div className="text-blue-600 font-medium mb-2">
-                      ${currentFabric.dummy_price_per_yard.toFixed(2)} per yard
-                    </div>
                     <div className="flex flex-wrap gap-1">
                       {currentFabric.tags.map((tag, index) => (
                         <span key={index} className="bg-gray-100 text-gray-600 text-xs font-medium px-2 py-1 rounded">{tag}</span>
@@ -441,31 +497,136 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
                         </button>
                       </div>
                       <div className="p-6 overflow-y-auto flex-1">
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                          {fabricData.fabrics.map((fabric, index) => (
-                            <button
-                              key={index}
-                              className={`p-4 border-2 rounded-lg text-left transition-all duration-200 hover:shadow-md ${
-                                currentFabric.name === fabric.name 
-                                  ? 'border-blue-500 bg-blue-50' 
-                                  : 'border-gray-200 hover:border-gray-300'
-                              }`}
-                              onClick={() => handleFabricSelection(fabric)}
-                            >
-                              <img className="w-full h-32 object-cover rounded-lg mb-3" src={fabric.image_link} alt={fabric.name} />
-                              <div className="font-semibold text-gray-900 mb-1">{fabric.name}</div>
-                              <div className="text-blue-600 font-medium mb-2">
-                                ${fabric.dummy_price_per_yard.toFixed(2)} per yard
+                        {!showCustomFabricForm ? (
+                          <>
+                            <div className="flex justify-between items-center mb-6">
+                              <h3 className="text-lg font-medium text-gray-900">Choose from our collection</h3>
+                              <button
+                                onClick={() => setShowCustomFabricForm(true)}
+                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+                              >
+                                <Upload className="w-4 h-4" />
+                                Upload Custom Fabric
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                              {fabricData.fabrics.map((fabric, index) => (
+                                <button
+                                  key={index}
+                                  className={`p-4 border-2 rounded-lg text-left transition-all duration-200 hover:shadow-md ${
+                                    currentFabric.name === fabric.name 
+                                      ? 'border-blue-500 bg-blue-50' 
+                                      : 'border-gray-200 hover:border-gray-300'
+                                  }`}
+                                  onClick={() => handleFabricSelection(fabric)}
+                                >
+                                  <img className="w-full h-32 object-cover rounded-lg mb-3" src={fabric.image_link} alt={fabric.name} />
+                                  <div className="font-semibold text-gray-900 mb-1">{fabric.name}</div>
+                                  <div className="flex flex-wrap gap-1 mb-2">
+                                    {fabric.tags.map((tag, i) => (
+                                      <span key={i} className="bg-gray-100 text-gray-600 text-xs font-medium px-2 py-1 rounded">{tag}</span>
+                                    ))}
+                                  </div>
+                                  <div className="text-sm text-gray-600">{fabric.description}</div>
+                                </button>
+                              ))}
+                            </div>
+                          </>
+                        ) : (
+                          <div className="max-w-2xl mx-auto">
+                            <div className="flex items-center justify-between mb-6">
+                              <h3 className="text-lg font-medium text-gray-900">Upload Custom Fabric</h3>
+                              <button
+                                onClick={cancelCustomFabric}
+                                className="text-gray-400 hover:text-gray-600"
+                              >
+                                ← Back to Collection
+                              </button>
+                            </div>
+                            
+                            <div className="space-y-6">
+                              {/* Image Upload */}
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                  Fabric Image *
+                                </label>
+                                <div 
+                                  className="border-2 border-dashed border-gray-300 rounded-lg p-6 cursor-pointer hover:border-gray-400 transition-colors"
+                                  onClick={triggerCustomFabricUpload}
+                                >
+                                  {customFabricData.imagePreview ? (
+                                    <div className="text-center">
+                                      <img 
+                                        src={customFabricData.imagePreview} 
+                                        alt="Preview" 
+                                        className="w-32 h-32 object-cover rounded-lg mx-auto mb-2"
+                                      />
+                                      <p className="text-sm text-gray-600">Click to change image</p>
+                                    </div>
+                                  ) : (
+                                    <div className="text-center">
+                                      <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                                      <p className="text-sm text-gray-600">Click to upload fabric image</p>
+                                      <p className="text-xs text-gray-400 mt-1">PNG, JPG up to 5MB</p>
+                                    </div>
+                                  )}
+                                </div>
+                                <input
+                                  ref={customFabricFileInputRef}
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={handleCustomFabricImageUpload}
+                                  className="hidden"
+                                />
                               </div>
-                              <div className="flex flex-wrap gap-1 mb-2">
-                                {fabric.tags.map((tag, i) => (
-                                  <span key={i} className="bg-gray-100 text-gray-600 text-xs font-medium px-2 py-1 rounded">{tag}</span>
-                                ))}
+
+                              {/* Fabric Name */}
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                  Fabric Name *
+                                </label>
+                                <input
+                                  type="text"
+                                  value={customFabricData.name}
+                                  onChange={(e) => setCustomFabricData(prev => ({...prev, name: e.target.value}))}
+                                  placeholder="e.g., Vintage Lace, Custom Silk..."
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
                               </div>
-                              <div className="text-sm text-gray-600">{fabric.description}</div>
-                            </button>
-                          ))}
-                        </div>
+
+                              {/* Fabric Description */}
+                              <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                  Description (Optional)
+                                </label>
+                                <textarea
+                                  value={customFabricData.description}
+                                  onChange={(e) => setCustomFabricData(prev => ({...prev, description: e.target.value}))}
+                                  placeholder="Describe the fabric texture, color, or any special properties..."
+                                  rows={3}
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                                />
+                              </div>
+
+                              {/* Action Buttons */}
+                              <div className="flex gap-3 pt-4">
+                                <button
+                                  onClick={handleCustomFabricSave}
+                                  disabled={!customFabricData.name || !customFabricData.image}
+                                  className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+                                >
+                                  Use This Fabric
+                                </button>
+                                <button
+                                  onClick={cancelCustomFabric}
+                                  className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
