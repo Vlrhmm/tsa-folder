@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { OUTFIT_CUSTOMIZATION_CONFIG } from '../data/sampleData';
 
 const useCustomizationForm = (existingCustomization = null) => {
@@ -15,17 +15,17 @@ const useCustomizationForm = (existingCustomization = null) => {
     inspirationImage: null
   });
 
-  console.log(existingCustomization);
   
 
   const [validationErrors, setValidationErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoadingExisting, setIsLoadingExisting] = useState(false);
+  
+  // Track if we've initialized from existing customization
+  const hasInitializedFromExisting = useRef(false);
 
   // Load existing customization data
   useEffect(() => {
-    if (existingCustomization) {
-      setIsLoadingExisting(true);
+    if (existingCustomization && !hasInitializedFromExisting.current) {
       setFormData({
         name: existingCustomization.name,
         outfitType: existingCustomization.configuration.outfitType,
@@ -38,22 +38,26 @@ const useCustomizationForm = (existingCustomization = null) => {
         notes: existingCustomization.configuration.notes || '',
         inspirationImage: null
       });
-      // Reset flag after a brief delay to ensure the second useEffect doesn't interfere
-      setTimeout(() => setIsLoadingExisting(false), 100);
+      hasInitializedFromExisting.current = true;
     }
   }, [existingCustomization]);
 
   // Update measurements when outfit type changes (but preserve existing values)
   useEffect(() => {
-    // Don't update measurements while loading existing customization or if we have existing measurements with values
-    if (isLoadingExisting) return;
+    // If we have existing customization and we've initialized from it,
+    // don't override the measurements that were just loaded
+    if (existingCustomization && hasInitializedFromExisting.current) {
+      return;
+    }
     
     const config = OUTFIT_CUSTOMIZATION_CONFIG[formData.outfitType];
     const currentMeasurements = formData.measurements;
     const hasExistingMeasurements = Object.values(currentMeasurements).some(value => value && value !== '');
     
-    // If we have existing measurements with values, don't override them
-    if (hasExistingMeasurements) return;
+    // If we have measurements with values, preserve them
+    if (hasExistingMeasurements) {
+      return;
+    }
     
     const currentMeasurementKeys = Object.keys(currentMeasurements);
     const requiredMeasurementKeys = config.measurements.map(m => m.key);
@@ -72,7 +76,7 @@ const useCustomizationForm = (existingCustomization = null) => {
       });
       setFormData(prev => ({ ...prev, measurements: newMeasurements }));
     }
-  }, [formData.outfitType, isLoadingExisting]);
+  }, [formData.outfitType, existingCustomization]);
 
   const updateFormData = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -122,7 +126,6 @@ const useCustomizationForm = (existingCustomization = null) => {
     return Object.keys(errors).length === 0;
   };
 
-  console.log(formData);
   
   
   return {
