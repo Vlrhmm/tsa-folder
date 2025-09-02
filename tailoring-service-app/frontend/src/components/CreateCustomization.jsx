@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ArrowLeft, Save, ShoppingBag } from 'lucide-react';
 import { OUTFIT_CUSTOMIZATION_CONFIG } from '../data/sampleData';
 import useCustomizationForm from '../hooks/useCustomizationForm';
@@ -33,13 +33,32 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
     removeAllInspirationImages
   } = useFileUpload();
 
+  // Extract fabric from existing customization for initialization
+  const initialFabricName = existingCustomization?.configuration?.fabricType;
+  
   const {
     currentFabric,
     isModalOpen,
     openModal,
     closeModal,
-    handleFabricSelection
-  } = useFabricSelection();
+    handleFabricSelection: originalHandleFabricSelection
+  } = useFabricSelection(initialFabricName);
+
+  // Enhanced fabric selection handler that also updates form data
+  const handleFabricSelection = (fabric) => {
+    originalHandleFabricSelection(fabric);
+    updateFormData('fabricType', fabric.name.toLowerCase());
+  };
+
+  // Sync fabric selection with form data on mount if there's existing data
+  useEffect(() => {
+    if (existingCustomization && currentFabric) {
+      const expectedFabricType = currentFabric.name.toLowerCase();
+      if (formData.fabricType !== expectedFabricType) {
+        updateFormData('fabricType', expectedFabricType);
+      }
+    }
+  }, [currentFabric, formData.fabricType, existingCustomization, updateFormData]);
 
 
 
