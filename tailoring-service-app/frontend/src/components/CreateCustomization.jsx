@@ -22,6 +22,7 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
     updateFormData,
     updateMeasurement,
     clearValidationError,
+    clearMeasurementValidationError,
     validateForm,
     setValidationErrors
   } = useCustomizationForm(existingCustomization);
@@ -218,6 +219,7 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
               measurements={formData.measurements}
               onMeasurementChange={updateMeasurement}
               validationErrors={validationErrors}
+              onMeasurementErrorClear={clearMeasurementValidationError}
             />
 
             <FabricSelectionSection 

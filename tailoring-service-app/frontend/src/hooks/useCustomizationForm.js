@@ -95,6 +95,18 @@ const useCustomizationForm = (existingCustomization = null) => {
     }
   };
 
+  const clearMeasurementValidationError = (measurementKey) => {
+    if (validationErrors.measurements?.[measurementKey]) {
+      setValidationErrors(prev => ({
+        ...prev,
+        measurements: {
+          ...prev.measurements,
+          [measurementKey]: undefined
+        }
+      }));
+    }
+  };
+
   const validateForm = () => {
     const errors = {};
 
@@ -136,6 +148,7 @@ const useCustomizationForm = (existingCustomization = null) => {
     updateFormData,
     updateMeasurement,
     clearValidationError,
+    clearMeasurementValidationError,
     validateForm,
     setValidationErrors
   };

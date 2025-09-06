@@ -206,38 +206,38 @@ export const OUTFIT_CUSTOMIZATION_CONFIG = {
   dress: {
     sections: ['sleeves', 'neckline', 'corset', 'colors', 'measurements', 'fabric', 'notes'],
     measurements: [
-      { key: 'bust', label: 'Bust (cm)', placeholder: 'e.g., 92' },
-      { key: 'waist', label: 'Waist (cm)', placeholder: 'e.g., 70' },
-      { key: 'hips', label: 'Hips (cm)', placeholder: 'e.g., 98' },
-      { key: 'length', label: 'Length (cm)', placeholder: 'e.g., 120' }
+      { key: 'bust', label: 'Bust (cm)', placeholder: 'e.g., 92', required: true },
+      { key: 'waist', label: 'Waist (cm)', placeholder: 'e.g., 70', required: true },
+      { key: 'hips', label: 'Hips (cm)', placeholder: 'e.g., 98', required: false },
+      { key: 'length', label: 'Length (cm)', placeholder: 'e.g., 120', required: true }
     ],
     label: 'Dress'
   },
   blouse: {
     sections: ['sleeves', 'neckline', 'colors', 'measurements', 'fabric', 'notes'],
     measurements: [
-      { key: 'bust', label: 'Bust (cm)', placeholder: 'e.g., 92' },
-      { key: 'waist', label: 'Waist (cm)', placeholder: 'e.g., 70' },
-      { key: 'length', label: 'Length (cm)', placeholder: 'e.g., 60' }
+      { key: 'bust', label: 'Bust (cm)', placeholder: 'e.g., 92', required: true },
+      { key: 'waist', label: 'Waist (cm)', placeholder: 'e.g., 70', required: true },
+      { key: 'length', label: 'Length (cm)', placeholder: 'e.g., 60', required: false }
     ],
     label: 'Blouse'
   },
   skirt: {
     sections: ['colors', 'measurements', 'fabric', 'notes'],
     measurements: [
-      { key: 'waist', label: 'Waist (cm)', placeholder: 'e.g., 70' },
-      { key: 'hips', label: 'Hips (cm)', placeholder: 'e.g., 98' },
-      { key: 'length', label: 'Length (cm)', placeholder: 'e.g., 70' }
+      { key: 'waist', label: 'Waist (cm)', placeholder: 'e.g., 70', required: true },
+      { key: 'hips', label: 'Hips (cm)', placeholder: 'e.g., 98', required: true },
+      { key: 'length', label: 'Length (cm)', placeholder: 'e.g., 70', required: false }
     ],
     label: 'Skirt'
   },
   trousers: {
     sections: ['colors', 'measurements', 'fabric', 'notes'],
     measurements: [
-      { key: 'waist', label: 'Waist (cm)', placeholder: 'e.g., 70' },
-      { key: 'hips', label: 'Hips (cm)', placeholder: 'e.g., 98' },
-      { key: 'length', label: 'Length (cm)', placeholder: 'e.g., 100' },
-      { key: 'inseam', label: 'Inseam (cm)', placeholder: 'e.g., 75' }
+      { key: 'waist', label: 'Waist (cm)', placeholder: 'e.g., 70', required: true },
+      { key: 'hips', label: 'Hips (cm)', placeholder: 'e.g., 98', required: false },
+      { key: 'length', label: 'Length (cm)', placeholder: 'e.g., 100', required: true },
+      { key: 'inseam', label: 'Inseam (cm)', placeholder: 'e.g., 75', required: true }
     ],
     label: 'Trousers'
   }
