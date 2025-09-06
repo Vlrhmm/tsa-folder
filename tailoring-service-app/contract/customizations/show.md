@@ -1,0 +1,39 @@
+# Get Single Customization Endpoint
+
+## GET /api/customizations/{customization}
+
+### Request
+Requires Authorization header: `Bearer {token}`
+
+### Response
+```json
+{
+  "id": "integer",
+  "user_id": "integer",
+  "name": "string",
+  "outfit_type": "string", 
+  "status": "string",
+  "sleeves": "string",
+  "neckline": "string",
+  "corset": "string", 
+  "color": "string",
+  "measurements": "array",
+  "fabric_data": "array",
+  "notes": "string",
+  "created_at": "string",
+  "updated_at": "string",
+  "images": [
+    {
+      "id": "integer",
+      "customization_id": "integer",
+      "original_name": "string",
+      "stored_name": "string", 
+      "file_path": "string",
+      "file_size": "integer",
+      "mime_type": "string",
+      "upload_order": "integer",
+      "url": "string"
+    }
+  ]
+}
+```
