@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustomizationController;
 use App\Http\Controllers\Api\CustomFabricController;
 use App\Http\Controllers\Api\FabricController;
+use App\Http\Controllers\Api\LogController;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,6 +26,13 @@ Route::get('/health', function () {
         'timestamp' => now()->toISOString(),
         'version' => '1.0.0'
     ]);
+});
+
+// Development-only log viewer routes
+Route::group(['prefix' => 'logs'], function () {
+    Route::get('/', [LogController::class, 'index'])->name('logs.index');
+    Route::get('/stats', [LogController::class, 'stats'])->name('logs.stats');
+    Route::get('/{requestId}', [LogController::class, 'show'])->name('logs.show');
 });
 
 // Authentication routes

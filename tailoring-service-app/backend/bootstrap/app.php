@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         ]);
+        
+        // Apply API request logging to api routes, excluding health and log endpoints
+        $middleware->appendToGroup('api', \App\Http\Middleware\LogApiRequests::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

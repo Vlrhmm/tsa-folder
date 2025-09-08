@@ -127,6 +127,29 @@ return [
             'path' => storage_path('logs/laravel.log'),
         ],
 
+        'api-requests' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/api-requests.log'),
+            'level' => env('LOG_LEVEL', 'info'),
+            'days' => env('LOG_RETENTION_DAYS', 30),
+            'replace_placeholders' => true,
+        ],
+
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | API Request Logging Configuration
+    |--------------------------------------------------------------------------
+    |
+    | These options control the behavior of API request logging middleware.
+    |
+    */
+
+    'api_requests' => [
+        'enabled' => env('LOG_API_REQUESTS', false),
+        'log_request_body' => env('LOG_REQUEST_BODY', true),
+        'log_response_body' => env('LOG_RESPONSE_BODY', true),
     ],
 
 ];
