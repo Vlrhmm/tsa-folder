@@ -140,3 +140,57 @@ To add new migrations: `cd backend && php artisan make:migration create_table_na
 - Backend API runs on port 8000
 - Use `concurrently` for running both simultaneously
 - ESLint configuration enforces code quality standards
+
+## Docker Development
+
+The project includes Docker containerization for both development and production environments.
+
+### Docker Commands
+
+#### Development (with hot reload)
+- `docker-compose up` - Start both frontend and backend in development mode
+- `docker-compose up frontend` - Start only frontend container
+- `docker-compose up backend` - Start only backend container
+- `docker-compose down` - Stop all containers
+- `docker-compose build` - Rebuild containers after changes
+
+#### Production
+- `docker-compose -f docker-compose.prod.yml up` - Start production containers
+- `docker-compose -f docker-compose.prod.yml up -d` - Start in detached mode
+
+### Container Architecture
+
+#### Frontend Container
+- **Development**: Vite dev server with hot reload on port 3000 (mapped from 5173)
+- **Production**: Nginx serving static build on port 80
+- **API Proxy**: Configured to proxy `/api` requests to backend container
+
+#### Backend Container
+- **Development**: Laravel Artisan server on port 8000 with volume mounts
+- **Production**: Optimized Laravel server with cached routes/config
+- **Database**: SQLite with persistent volumes
+- **Environment**: Docker-specific `.env.docker` configuration
+
+### Docker Environment Files
+- `backend/.env.docker` - Backend environment variables for containers
+- `frontend/.env.docker` - Frontend environment variables for containers
+- Both configured for container-to-container communication
+
+### Port Mappings
+- **Development**:
+  - Frontend: `localhost:3000` → container port 5173
+  - Backend API: `localhost:8000` → container port 8000
+- **Production**:
+  - Frontend: `localhost:80` → container port 80
+  - Backend API: `localhost:8080` → container port 8000
+
+### Volumes & Persistence
+- Backend database and storage are persisted with Docker volumes
+- Development containers mount source code for hot reload
+- Production containers copy optimized builds
+
+### Docker Notes
+- All containers use multi-stage builds for optimization
+- CORS configured for container-to-container communication
+- `.dockerignore` files exclude unnecessary files from build context
+- Network isolation with dedicated `tailoring-network`
