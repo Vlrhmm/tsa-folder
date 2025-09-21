@@ -25,6 +25,8 @@ return [
         'http://127.0.0.1:5173', // Alternative localhost
         'http://127.0.0.1:5174', // Alternative localhost alternate
         'http://localhost:3000',  // Alternative React dev server
+        'https://tsa.fuadmuhammed.com', // Production domain
+        'http://tsa.fuadmuhammed.com',  // Production domain (HTTP fallback)
     ],
 
     'allowed_origins_patterns' => [],
