@@ -10,7 +10,7 @@ export default defineConfig({
     allowedHosts: ['tsa.fuadmuhammed.com', 'localhost'],
     proxy: {
       '/api': {
-        target: process.env.VITE_API_URL ? process.env.VITE_API_URL.replace('/api', '') : 'http://localhost:8000',
+        target: process.env.NODE_ENV === 'production' || process.env.DOCKER_ENV ? 'http://backend:8000' : 'http://localhost:8000',
         changeOrigin: true,
         secure: false,
         rewrite: (path) => path
