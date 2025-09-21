@@ -13,7 +13,7 @@ services:
       - frontend-node-modules:/app/node_modules
     environment:
       - NODE_ENV=development
-      - VITE_API_URL=${FRONTEND_URL:-http://localhost:3000}/api
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:8000/api}
     depends_on:
       backend:
         condition: service_healthy
@@ -43,7 +43,7 @@ services:
       - JWT_SECRET=${JWT_SECRET:-Ut28hJuycwDvl1BNviVUh2CMapyG2tnbmFs5QllEgb9Mz4577oesIinrGojeV2hI}
       - JWT_TTL=${JWT_TTL:-60}
       - JWT_REFRESH_TTL=${JWT_REFRESH_TTL:-20160}
-      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,https://tsa.fuadmuhammed.com,http://tsa.fuadmuhammed.com}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
       interval: 30s
