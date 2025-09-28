@@ -34,6 +34,7 @@ services:
       - backend-vendor:/var/www/html/vendor
       - backend-storage:/var/www/html/storage
       - backend-database:/var/www/html/database
+      - ./backend/storage/logs:/var/www/html/storage/logs
     environment:
       - APP_ENV=local
       - APP_DEBUG=true

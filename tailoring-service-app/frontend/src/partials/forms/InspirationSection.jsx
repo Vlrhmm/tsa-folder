@@ -2,14 +2,14 @@ import { Upload } from 'lucide-react';
 import FormField from '../ui/FormField';
 import FileUploadZone from '../ui/FileUploadZone';
 
-const InspirationSection = ({ 
+const InspirationSection = ({
   currentConfig,
-  notes, 
-  onNotesChange, 
-  inspirationImages, 
-  onAddImages, 
-  onRemoveImage, 
-  onRemoveAllImages 
+  notes,
+  onNotesChange,
+  inspirationImages,
+  onAddImages,
+  onRemoveImage,
+  onRemoveAllImages
 }) => {
   if (!currentConfig.sections.includes('notes')) {
     return null;
@@ -17,6 +17,30 @@ const InspirationSection = ({
 
   const hasImages = inspirationImages && inspirationImages.length > 0;
   const remainingSlots = 10 - (inspirationImages?.length || 0);
+
+  // Helper function to get image source URL
+  const getImageSrc = (image) => {
+    console.log('image: ', image);
+    
+    // For unified image format: check if it has a file (new upload) or url (existing)
+    if (image.file instanceof File) {
+      return image.url; // blob URL created by useFileUpload
+    }
+    if (image.url) {
+      return image.url; // API URL for existing images
+    }
+    // Fallback for old format (direct File objects)
+    if (image instanceof File) {
+      return URL.createObjectURL(image);
+    }
+    // Fallback - should not happen
+    return '';
+  };
+
+  // Helper function to get image name
+  const getImageName = (image) => {
+    return image.name || image.original_name || `Image ${Date.now()}`;
+  };
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
@@ -68,11 +92,15 @@ const InspirationSection = ({
           {/* Image Gallery Grid */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
             {inspirationImages.map((image, index) => (
-              <div key={index} className="relative group">
+              <div key={image.id || index} className="relative group">
                 <img
-                  src={URL.createObjectURL(image)}
+                  src={getImageSrc(image)}
                   alt={`Inspiration ${index + 1}`}
                   className="w-full h-24 object-cover rounded-lg border border-gray-200"
+                  onError={(e) => {
+                    console.warn('Failed to load image:', image);
+                    e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTMgM1YyMUgyMVYzSDNaTTUgNUgxOVYxOUg1VjVaTTcgN1YxN0gxN1Y3SDdaTTkgOVYxNUgxNVY5SDlaIiBmaWxsPSIjQ0NDIi8+Cjwvc3ZnPgo=';
+                  }}
                 />
                 <button
                   onClick={() => onRemoveImage(index)}
@@ -83,6 +111,12 @@ const InspirationSection = ({
                 <div className="absolute bottom-1 left-1 bg-black bg-opacity-50 text-white text-xs px-1 py-0.5 rounded">
                   {index + 1}
                 </div>
+                {/* Visual indicator for new vs existing images */}
+                {image.isExisting === false && (
+                  <div className="absolute top-1 left-1 bg-green-500 text-white text-xs px-1 py-0.5 rounded">
+                    New
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -91,8 +125,14 @@ const InspirationSection = ({
           <div className="mb-3 max-h-20 overflow-y-auto">
             <div className="text-xs text-gray-600 space-y-1">
               {inspirationImages.map((image, index) => (
-                <div key={index} className="truncate">
-                  {index + 1}. {image.name}
+                <div key={image.id || index} className="truncate flex items-center gap-2">
+                  <span>{index + 1}. {getImageName(image)}</span>
+                  {image.isExisting === false && (
+                    <span className="bg-green-100 text-green-700 px-1 rounded text-xs">New</span>
+                  )}
+                  {image.size && (
+                    <span className="text-gray-500">({(image.size / 1024).toFixed(1)}KB)</span>
+                  )}
                 </div>
               ))}
             </div>

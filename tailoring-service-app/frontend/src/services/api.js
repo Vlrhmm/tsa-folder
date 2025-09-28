@@ -175,6 +175,8 @@ export const customizationService = {
     
     const endpoint = `/customizations${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
     const response = await apiClient.get(endpoint);
+    console.log('customizations data: ', response.data);
+    
     return response.data || response; // Handle different response structures
   },
 
@@ -186,6 +188,24 @@ export const customizationService = {
 
   // Create a new customization
   createCustomization: async (customizationData) => {
+    console.log('🚀 [CREATE CUSTOMIZATION] Frontend data received:', customizationData);
+
+    // Check if we have images to upload
+    const hasImages = customizationData.images && customizationData.images.length > 0;
+    const files = hasImages ? customizationData.images.filter(img => img instanceof File) : [];
+
+    console.log('📷 [CREATE CUSTOMIZATION] Images analysis:', {
+      hasImages,
+      totalImages: customizationData.images?.length || 0,
+      filesForUpload: files.length,
+      imageDetails: customizationData.images?.map(img => ({
+        name: img.name,
+        size: img.size,
+        type: img.type,
+        isFile: img instanceof File
+      })) || []
+    });
+
     // Transform frontend data to backend format
     const backendData = {
       name: customizationData.name,
@@ -195,20 +215,84 @@ export const customizationService = {
       neckline: customizationData.neckline,
       corset: customizationData.corset,
       color: customizationData.color,
-      measurements: customizationData.measurements,
-      fabric_data: {
+      measurements: JSON.stringify(customizationData.measurements),
+      fabric_data: JSON.stringify({
         type: customizationData.fabricType,
         custom_fabric_id: customizationData.customFabricId || null
-      },
+      }),
       notes: customizationData.notes
     };
 
-    const response = await apiClient.post('/customizations', backendData);
+    console.log('📤 [CREATE CUSTOMIZATION] Backend data being sent:', backendData);
+
+    let response;
+
+    if (files.length > 0) {
+      // Send as multipart/form-data with files
+      const formData = new FormData();
+
+      // Add all the customization data
+      Object.keys(backendData).forEach(key => {
+        if (backendData[key] !== null && backendData[key] !== undefined) {
+          formData.append(key, backendData[key]);
+        }
+      });
+
+      // Add inspiration images
+      files.forEach((image, index) => {
+        formData.append(`inspiration_images[${index}]`, image);
+      });
+
+      console.log('📤 [CREATE CUSTOMIZATION] Sending as FormData with files');
+
+      response = await apiClient.request('/customizations', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          // Don't set Content-Type for FormData, let browser set it
+          ...apiClient.getAuthHeaders()
+        }
+      });
+    } else {
+      // Send as JSON (no files)
+      const jsonData = {
+        ...backendData,
+        measurements: customizationData.measurements,
+        fabric_data: {
+          type: customizationData.fabricType,
+          custom_fabric_id: customizationData.customFabricId || null
+        }
+      };
+
+      console.log('📤 [CREATE CUSTOMIZATION] Sending as JSON (no files)');
+      response = await apiClient.post('/customizations', jsonData);
+    }
+
+    console.log('✅ [CREATE CUSTOMIZATION] Response received:', response);
     return response.data || response;
   },
 
   // Update an existing customization
   updateCustomization: async (id, customizationData) => {
+    console.log(`🔄 [UPDATE CUSTOMIZATION ${id}] Frontend data received:`, customizationData);
+
+    // Check if we have images to upload
+    const hasImages = customizationData.images && customizationData.images.length > 0;
+    const files = hasImages ? customizationData.images.filter(img => img instanceof File) : [];
+
+    console.log(`📷 [UPDATE CUSTOMIZATION ${id}] Images analysis:`, {
+      hasImages,
+      totalImages: customizationData.images?.length || 0,
+      filesForUpload: files.length,
+      imageDetails: customizationData.images?.map(img => ({
+        name: img.name,
+        size: img.size,
+        type: img.type,
+        isFile: img instanceof File
+      })) || []
+    });
+
+    // Transform frontend data to backend format
     const backendData = {
       name: customizationData.name,
       outfit_type: customizationData.outfitType,
@@ -217,15 +301,63 @@ export const customizationService = {
       neckline: customizationData.neckline,
       corset: customizationData.corset,
       color: customizationData.color,
-      measurements: customizationData.measurements,
-      fabric_data: {
+      measurements: JSON.stringify(customizationData.measurements),
+      fabric_data: JSON.stringify({
         type: customizationData.fabricType,
         custom_fabric_id: customizationData.customFabricId || null
-      },
+      }),
       notes: customizationData.notes
     };
 
-    const response = await apiClient.put(`/customizations/${id}`, backendData);
+    console.log(`📤 [UPDATE CUSTOMIZATION ${id}] Backend data being sent:`, backendData);
+
+    let response;
+
+    if (files.length > 0) {
+      // Send as multipart/form-data with files
+      const formData = new FormData();
+
+      // Add method spoofing for Laravel to handle PUT with files
+      formData.append('_method', 'PUT');
+
+      // Add all the customization data
+      Object.keys(backendData).forEach(key => {
+        if (backendData[key] !== null && backendData[key] !== undefined) {
+          formData.append(key, backendData[key]);
+        }
+      });
+
+      // Add inspiration images
+      files.forEach((image, index) => {
+        formData.append(`inspiration_images[${index}]`, image);
+      });
+
+      console.log(`📤 [UPDATE CUSTOMIZATION ${id}] Sending as FormData with files using method spoofing`);
+
+      response = await apiClient.request(`/customizations/${id}`, {
+        method: 'POST', // Use POST with method spoofing instead of PUT
+        body: formData,
+        headers: {
+          // Don't set Content-Type for FormData, let browser set it
+          ...apiClient.getAuthHeaders()
+        }
+      });
+    } else {
+      // Send as JSON (no files)
+      const jsonData = {
+        ...backendData,
+        measurements: customizationData.measurements,
+        fabric_data: {
+          type: customizationData.fabricType,
+          custom_fabric_id: customizationData.customFabricId || null
+        }
+      };
+
+      console.log(`📤 [UPDATE CUSTOMIZATION ${id}] Sending as JSON (no files)`);
+      response = await apiClient.put(`/customizations/${id}`, jsonData);
+    }
+
+    console.log(`✅ [UPDATE CUSTOMIZATION ${id}] Response received:`, response);
     return response.data || response;
   },
 
@@ -283,7 +415,7 @@ export const transformBackendCustomization = (backendCustomization) => {
 };
 
 export const transformFrontendCustomization = (frontendCustomization) => {
-  return {
+  const transformed = {
     name: frontendCustomization.name,
     outfitType: frontendCustomization.outfitType || frontendCustomization.configuration?.outfitType,
     sleeves: frontendCustomization.sleeves || frontendCustomization.configuration?.sleeves,
@@ -295,6 +427,16 @@ export const transformFrontendCustomization = (frontendCustomization) => {
     notes: frontendCustomization.notes || frontendCustomization.configuration?.notes,
     status: frontendCustomization.status || 'draft'
   };
+
+  // Add images if they exist
+  if (frontendCustomization.images) {
+    transformed.images = frontendCustomization.images;
+  } else if (frontendCustomization.customUploads?.inspiration) {
+    // Handle the case where images come from customUploads
+    transformed.images = frontendCustomization.customUploads.inspiration;
+  }
+
+  return transformed;
 };
 
 // Export API client for other services

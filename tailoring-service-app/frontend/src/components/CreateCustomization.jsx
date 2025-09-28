@@ -31,8 +31,9 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
     customUploads,
     handleInspirationUpload,
     removeInspirationImage,
-    removeAllInspirationImages
-  } = useFileUpload();
+    removeAllInspirationImages,
+    getNewFilesForUpload
+  } = useFileUpload(existingCustomization?.images);
 
   // Extract fabric from existing customization for initialization
   const initialFabricName = existingCustomization?.configuration?.fabricType;
@@ -89,6 +90,8 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
         measurements: formData.measurements,
         fabricType: formData.fabricType,
         notes: formData.notes,
+        // Add only new files for API upload (existing images are already on server)
+        images: getNewFilesForUpload(),
         configuration: {
           outfitType: formData.outfitType,
           sleeves: formData.sleeves,
@@ -98,12 +101,14 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
           measurements: formData.measurements,
           fabricType: formData.fabricType,
           notes: formData.notes,
-          inspirationImages: customUploads.inspiration && customUploads.inspiration.length > 0 
+          inspirationImages: customUploads.inspiration && customUploads.inspiration.length > 0
             ? customUploads.inspiration.map(image => ({
+                id: image.id,
                 name: image.name,
                 size: image.size,
                 type: image.type,
-                lastModified: image.lastModified
+                isExisting: image.isExisting,
+                lastModified: image.lastModified || null
               }))
             : []
         },

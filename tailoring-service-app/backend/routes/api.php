@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustomizationController;
 use App\Http\Controllers\Api\CustomFabricController;
@@ -59,9 +60,20 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('customizations', CustomizationController::class);
     Route::post('customizations/{customization}/images', [CustomizationController::class, 'uploadImages']);
     Route::delete('customizations/{customization}/images/{image}', [CustomizationController::class, 'deleteImage']);
-    
+
     // Custom fabrics
     Route::get('custom-fabrics', [CustomFabricController::class, 'index']);
     Route::post('custom-fabrics/upload', [CustomFabricController::class, 'upload']);
     Route::delete('custom-fabrics/{customFabricImage}', [CustomFabricController::class, 'destroy']);
 });
+
+// Public image serving route (for authenticated users to access their images)
+Route::get('images/{userId}/{customizationId}/{filename}', function ($userId, $customizationId, $filename) {
+    $path = "customizations/{$userId}/{$customizationId}/{$filename}";
+
+    if (!Storage::disk('public')->exists($path)) {
+        abort(404);
+    }
+
+    return Storage::disk('public')->response($path);
+})->where(['filename' => '.*'])->name('customization.image');

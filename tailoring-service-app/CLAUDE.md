@@ -194,3 +194,4 @@ The project includes Docker containerization for both development and production
 - CORS configured for container-to-container communication
 - `.dockerignore` files exclude unnecessary files from build context
 - Network isolation with dedicated `tailoring-network`
+- assume both frontend and backend servers are always on
