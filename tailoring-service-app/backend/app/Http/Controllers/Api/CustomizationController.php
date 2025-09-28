@@ -80,6 +80,10 @@ class CustomizationController extends Controller
 
             $customization->update($validated);
 
+            // Handle image removals first (before adding new images)
+            $this->handleImageRemovals($request, $customization);
+
+            // Then handle new image uploads
             $this->handleImageUploads($request, $customization);
 
             DB::commit();
@@ -87,6 +91,11 @@ class CustomizationController extends Controller
             return response()->json($customization->load('images'));
         } catch (\Exception $e) {
             DB::rollBack();
+            \Log::error('Failed to update customization', [
+                'customization_id' => $customization->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
             return response()->json(['message' => 'Failed to update customization'], 500);
         }
     }
@@ -162,6 +171,10 @@ class CustomizationController extends Controller
             // Handle file uploads
             'inspiration_images' => 'sometimes|array|max:10',
             'inspiration_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+
+            // Handle image removals
+            'removed_image_ids' => 'sometimes|array|max:10',
+            'removed_image_ids.*' => 'integer|min:1',
         ];
 
         $validated = $request->validate($rules);
@@ -284,6 +297,116 @@ class CustomizationController extends Controller
             'customization_id' => $customization->id,
             'files_processed' => $newFilesCount,
             'total_images_now' => $existingCount + $newFilesCount
+        ]);
+    }
+
+    private function handleImageRemovals(Request $request, Customization $customization): void
+    {
+        $removedImageIds = $request->input('removed_image_ids', []);
+
+        \Log::info("🗑️ [HANDLE IMAGE REMOVALS] Function called", [
+            'customization_id' => $customization->id,
+            'user_id' => $customization->user_id,
+            'removed_image_ids' => $removedImageIds,
+            'removal_count' => count($removedImageIds),
+            'raw_request_data' => $request->only(['removed_image_ids']),
+            'all_request_keys' => array_keys($request->all())
+        ]);
+
+        if (empty($removedImageIds)) {
+            \Log::info("❌ [HANDLE IMAGE REMOVALS] No images to remove");
+            return;
+        }
+
+        // Get existing images that belong to this customization
+        $imagesToRemove = $customization->images()
+            ->whereIn('id', $removedImageIds)
+            ->get();
+
+        \Log::info("📊 [HANDLE IMAGE REMOVALS] Images validation", [
+            'requested_removals' => count($removedImageIds),
+            'valid_images_found' => $imagesToRemove->count(),
+            'valid_image_ids' => $imagesToRemove->pluck('id')->toArray()
+        ]);
+
+        if ($imagesToRemove->isEmpty()) {
+            \Log::warning("⚠️ [HANDLE IMAGE REMOVALS] No valid images found for removal", [
+                'requested_ids' => $removedImageIds,
+                'customization_id' => $customization->id
+            ]);
+            return;
+        }
+
+        // Remove each image (model's deleting event will handle file cleanup)
+        foreach ($imagesToRemove as $image) {
+            \Log::info("🗑️ [HANDLE IMAGE REMOVALS] Removing image", [
+                'image_id' => $image->id,
+                'original_name' => $image->original_name,
+                'stored_name' => $image->stored_name,
+                'file_path' => $image->file_path,
+                'upload_order' => $image->upload_order
+            ]);
+
+            try {
+                $image->delete(); // This triggers the model's deleting event for file cleanup
+
+                \Log::info("✅ [HANDLE IMAGE REMOVALS] Image removed successfully", [
+                    'image_id' => $image->id,
+                    'file_path' => $image->file_path
+                ]);
+            } catch (\Exception $e) {
+                \Log::error("❌ [HANDLE IMAGE REMOVALS] Failed to remove image", [
+                    'image_id' => $image->id,
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ]);
+                throw $e;
+            }
+        }
+
+        // Resequence upload orders for remaining images
+        $this->resequenceUploadOrders($customization);
+
+        \Log::info("🎉 [HANDLE IMAGE REMOVALS] Function completed successfully", [
+            'customization_id' => $customization->id,
+            'images_removed' => $imagesToRemove->count(),
+            'remaining_images' => $customization->images()->count()
+        ]);
+    }
+
+    private function resequenceUploadOrders(Customization $customization): void
+    {
+        \Log::info("🔄 [RESEQUENCE UPLOAD ORDERS] Starting resequencing", [
+            'customization_id' => $customization->id
+        ]);
+
+        $remainingImages = $customization->images()
+            ->orderBy('upload_order')
+            ->get();
+
+        \Log::info("📊 [RESEQUENCE UPLOAD ORDERS] Found images to resequence", [
+            'total_images' => $remainingImages->count(),
+            'current_orders' => $remainingImages->pluck('upload_order')->toArray()
+        ]);
+
+        foreach ($remainingImages as $index => $image) {
+            $newOrder = $index + 1;
+
+            if ($image->upload_order !== $newOrder) {
+                \Log::info("🔄 [RESEQUENCE UPLOAD ORDERS] Updating order", [
+                    'image_id' => $image->id,
+                    'old_order' => $image->upload_order,
+                    'new_order' => $newOrder
+                ]);
+
+                $image->update(['upload_order' => $newOrder]);
+            }
+        }
+
+        \Log::info("✅ [RESEQUENCE UPLOAD ORDERS] Resequencing completed", [
+            'customization_id' => $customization->id,
+            'total_images' => $remainingImages->count(),
+            'new_orders' => $remainingImages->fresh()->pluck('upload_order')->toArray()
         ]);
     }
 }

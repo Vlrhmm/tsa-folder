@@ -32,7 +32,9 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
     handleInspirationUpload,
     removeInspirationImage,
     removeAllInspirationImages,
-    getNewFilesForUpload
+    getNewFilesForUpload,
+    getRemovedImageIds,
+    clearRemovedImageIds
   } = useFileUpload(existingCustomization?.images);
 
   // Extract fabric from existing customization for initialization
@@ -76,6 +78,19 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
     setIsSubmitting(true);
     
     try {
+      // Get current state data with debugging
+      const newFilesForUpload = getNewFilesForUpload();
+      const removedImageIds = getRemovedImageIds();
+
+      console.log('💾 [SAVE CUSTOMIZATION] Preparing data for save:', {
+        hasExistingCustomization: !!existingCustomization,
+        customizationId: existingCustomization?.id,
+        newFilesCount: newFilesForUpload.length,
+        removedImageIds: removedImageIds,
+        hasRemovals: removedImageIds.length > 0,
+        currentImages: customUploads.inspiration?.length || 0
+      });
+
       const customizationData = {
         id: existingCustomization?.id || Date.now(),
         name: formData.name.trim(),
@@ -91,7 +106,9 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
         fabricType: formData.fabricType,
         notes: formData.notes,
         // Add only new files for API upload (existing images are already on server)
-        images: getNewFilesForUpload(),
+        images: newFilesForUpload,
+        // Add removed image IDs for server-side cleanup
+        removedImageIds: removedImageIds,
         configuration: {
           outfitType: formData.outfitType,
           sleeves: formData.sleeves,
@@ -115,7 +132,17 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
         customUploads: customUploads
       };
 
+      console.log('📤 [SAVE CUSTOMIZATION] Final data being sent to API:', {
+        removedImageIds: customizationData.removedImageIds,
+        imagesForUpload: customizationData.images.length,
+        dataSize: JSON.stringify(customizationData).length
+      });
+
       await onSave?.(customizationData);
+
+      console.log('✅ [SAVE CUSTOMIZATION] Save successful, clearing removed image IDs');
+      // Clear removed image IDs after successful save
+      clearRemovedImageIds();
     } catch (error) {
       console.error('Error saving customization:', error);
       setValidationErrors({ general: 'Failed to save customization. Please try again.' });

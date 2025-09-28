@@ -275,6 +275,9 @@ export const customizationService = {
   // Update an existing customization
   updateCustomization: async (id, customizationData) => {
     console.log(`🔄 [UPDATE CUSTOMIZATION ${id}] Frontend data received:`, customizationData);
+    console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] Removed image IDs specifically:`, customizationData.removedImageIds);
+    console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] Type check - removedImageIds:`, typeof customizationData.removedImageIds, Array.isArray(customizationData.removedImageIds));
+    console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] Length check:`, customizationData.removedImageIds?.length);
 
     // Check if we have images to upload
     const hasImages = customizationData.images && customizationData.images.length > 0;
@@ -284,6 +287,7 @@ export const customizationService = {
       hasImages,
       totalImages: customizationData.images?.length || 0,
       filesForUpload: files.length,
+      removedImageIds: customizationData.removedImageIds || [],
       imageDetails: customizationData.images?.map(img => ({
         name: img.name,
         size: img.size,
@@ -306,10 +310,16 @@ export const customizationService = {
         type: customizationData.fabricType,
         custom_fabric_id: customizationData.customFabricId || null
       }),
-      notes: customizationData.notes
+      notes: customizationData.notes,
+      // Add removed image IDs for server-side cleanup
+      removed_image_ids: customizationData.removedImageIds || []
     };
 
+    console.log(`🔍 [UPDATE CUSTOMIZATION ${id}] Before assignment - customizationData.removedImageIds:`, customizationData.removedImageIds);
+    console.log(`🔍 [UPDATE CUSTOMIZATION ${id}] After assignment - backendData.removed_image_ids:`, backendData.removed_image_ids);
+
     console.log(`📤 [UPDATE CUSTOMIZATION ${id}] Backend data being sent:`, backendData);
+    console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] Backend removed_image_ids specifically:`, backendData.removed_image_ids);
 
     let response;
 
@@ -320,8 +330,12 @@ export const customizationService = {
       // Add method spoofing for Laravel to handle PUT with files
       formData.append('_method', 'PUT');
 
-      // Add all the customization data
+      // Add all the customization data (except arrays which need special handling)
       Object.keys(backendData).forEach(key => {
+        if (key === 'removed_image_ids') {
+          // Skip removed_image_ids - handle separately to avoid string conversion
+          return;
+        }
         if (backendData[key] !== null && backendData[key] !== undefined) {
           formData.append(key, backendData[key]);
         }
@@ -331,6 +345,17 @@ export const customizationService = {
       files.forEach((image, index) => {
         formData.append(`inspiration_images[${index}]`, image);
       });
+
+      // Add removed image IDs as array (proper FormData array format)
+      if (backendData.removed_image_ids && backendData.removed_image_ids.length > 0) {
+        console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] Adding ${backendData.removed_image_ids.length} removed image IDs to FormData:`, backendData.removed_image_ids);
+        backendData.removed_image_ids.forEach((imageId, index) => {
+          console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] Adding to FormData: removed_image_ids[${index}] = ${imageId}`);
+          formData.append(`removed_image_ids[${index}]`, imageId);
+        });
+      } else {
+        console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] No removed image IDs to add to FormData`);
+      }
 
       console.log(`📤 [UPDATE CUSTOMIZATION ${id}] Sending as FormData with files using method spoofing`);
 
@@ -350,10 +375,12 @@ export const customizationService = {
         fabric_data: {
           type: customizationData.fabricType,
           custom_fabric_id: customizationData.customFabricId || null
-        }
+        },
+        removed_image_ids: customizationData.removedImageIds || []
       };
 
       console.log(`📤 [UPDATE CUSTOMIZATION ${id}] Sending as JSON (no files)`);
+      console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] JSON removed_image_ids:`, jsonData.removed_image_ids);
       response = await apiClient.put(`/customizations/${id}`, jsonData);
     }
 
@@ -434,6 +461,11 @@ export const transformFrontendCustomization = (frontendCustomization) => {
   } else if (frontendCustomization.customUploads?.inspiration) {
     // Handle the case where images come from customUploads
     transformed.images = frontendCustomization.customUploads.inspiration;
+  }
+
+  // Add removed image IDs if they exist
+  if (frontendCustomization.removedImageIds) {
+    transformed.removedImageIds = frontendCustomization.removedImageIds;
   }
 
   return transformed;

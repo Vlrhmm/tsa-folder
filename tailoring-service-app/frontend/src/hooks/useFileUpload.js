@@ -7,6 +7,9 @@ const useFileUpload = (initialImages = []) => {
     inspiration: []
   });
 
+  // Track removed existing images for server-side cleanup
+  const [removedImageIds, setRemovedImageIds] = useState([]);
+
   // Transform API image objects to unified format
   const transformApiImage = (apiImage, index) => ({
     id: apiImage.id,
@@ -34,15 +37,27 @@ const useFileUpload = (initialImages = []) => {
   // Initialize with existing images on mount
   useEffect(() => {
     if (initialImages && initialImages.length > 0) {
-      console.log('initialImages: ', initialImages);
-      
+      console.log('🔄 [INIT IMAGES] Initializing with existing images:', {
+        imageCount: initialImages.length,
+        imageIds: initialImages.map(img => img.id).join(', ')
+      });
+
       const transformedImages = initialImages.map(transformApiImage);
-      console.log('transformedImages: ', transformedImages);
-      
+      console.log('✅ [INIT IMAGES] Images transformed:', {
+        transformedCount: transformedImages.length,
+        existingFlags: transformedImages.map(img => img.isExisting)
+      });
+
       setCustomUploads(prev => ({
         ...prev,
         inspiration: transformedImages
       }));
+
+      // Reset removed image IDs when initializing with new data
+      if (removedImageIds.length > 0) {
+        console.log('🧹 [INIT IMAGES] Clearing stale removed image IDs:', removedImageIds);
+        setRemovedImageIds([]);
+      }
     }
   }, [initialImages]);
 
@@ -79,6 +94,29 @@ const useFileUpload = (initialImages = []) => {
     setCustomUploads(prev => {
       const imageToRemove = prev.inspiration[indexToRemove];
 
+      // Track existing images for server-side deletion
+      if (imageToRemove?.isExisting && imageToRemove.id) {
+        setRemovedImageIds(prevRemoved => {
+          // Validate we're not adding duplicates
+          if (prevRemoved.includes(imageToRemove.id)) {
+            console.warn('⚠️ [REMOVE IMAGE] Image already marked for removal:', imageToRemove.id);
+            return prevRemoved;
+          }
+
+          const newRemovedIds = [...prevRemoved, imageToRemove.id];
+          console.log('🗑️ [REMOVE IMAGE] Added to removal list:', {
+            imageId: imageToRemove.id,
+            imageName: imageToRemove.name || imageToRemove.original_name,
+            newRemovedIds: newRemovedIds,
+            totalMarkedForRemoval: newRemovedIds.length
+          });
+          return newRemovedIds;
+        });
+      } else if (imageToRemove?.isExisting) {
+        console.warn('⚠️ [REMOVE IMAGE] Existing image missing ID:', imageToRemove);
+      }
+      
+
       // Revoke blob URL for new uploads to prevent memory leaks
       if (imageToRemove && !imageToRemove.isExisting && imageToRemove.url?.startsWith('blob:')) {
         URL.revokeObjectURL(imageToRemove.url);
@@ -93,6 +131,23 @@ const useFileUpload = (initialImages = []) => {
 
   const removeAllInspirationImages = () => {
     setCustomUploads(prev => {
+      // Track all existing images for server-side deletion
+      const existingImageIds = prev.inspiration
+        .filter(image => image.isExisting && image.id)
+        .map(image => image.id);
+
+      if (existingImageIds.length > 0) {
+        setRemovedImageIds(prevRemoved => {
+          const newRemovedIds = [...prevRemoved, ...existingImageIds];
+          console.log('🗑️ [REMOVE ALL IMAGES] Added all existing images to removal list:', {
+            existingImageIds: existingImageIds,
+            totalImages: prev.inspiration.length,
+            newRemovedIds: newRemovedIds
+          });
+          return newRemovedIds;
+        });
+      }
+
       // Revoke blob URLs for new uploads
       prev.inspiration.forEach(image => {
         if (!image.isExisting && image.url?.startsWith('blob:')) {
@@ -117,6 +172,25 @@ const useFileUpload = (initialImages = []) => {
       .map(image => image.file);
   };
 
+  // Helper function to get image IDs marked for removal
+  const getRemovedImageIds = () => {
+    console.log('📋 [GET REMOVED IDS] Current removed image IDs:', {
+      removedImageIds: removedImageIds,
+      count: removedImageIds.length,
+      ids: removedImageIds.join(', ') || 'none'
+    });
+    return removedImageIds;
+  };
+
+  // Helper function to clear removed image IDs (after successful update)
+  const clearRemovedImageIds = () => {
+    console.log('🧹 [CLEAR REMOVED IDS] Clearing removed image IDs list:', {
+      currentRemovedIds: removedImageIds,
+      countBeforeClear: removedImageIds.length
+    });
+    setRemovedImageIds([]);
+  };
+
   // Cleanup blob URLs on unmount
   useEffect(() => {
     return () => {
@@ -135,7 +209,9 @@ const useFileUpload = (initialImages = []) => {
     removeAllInspirationImages,
     handleCustomUpload,
     setCustomUploads,
-    getNewFilesForUpload
+    getNewFilesForUpload,
+    getRemovedImageIds,
+    clearRemovedImageIds
   };
 };
 
