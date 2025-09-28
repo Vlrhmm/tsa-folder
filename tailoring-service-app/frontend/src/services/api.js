@@ -37,7 +37,6 @@ class ApiClient {
 
       return data;
     } catch (error) {
-      console.error('API Request Error:', error);
       throw error;
     }
   }
@@ -118,7 +117,6 @@ export const authService = {
       await apiClient.post('/auth/logout');
     } catch (error) {
       // Even if API logout fails, we should clear local storage
-      console.warn('API logout failed:', error);
     } finally {
       localStorage.removeItem('auth_token');
     }
@@ -175,8 +173,7 @@ export const customizationService = {
     
     const endpoint = `/customizations${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
     const response = await apiClient.get(endpoint);
-    console.log('customizations data: ', response.data);
-    
+
     return response.data || response; // Handle different response structures
   },
 
@@ -188,23 +185,9 @@ export const customizationService = {
 
   // Create a new customization
   createCustomization: async (customizationData) => {
-    console.log('🚀 [CREATE CUSTOMIZATION] Frontend data received:', customizationData);
-
     // Check if we have images to upload
     const hasImages = customizationData.images && customizationData.images.length > 0;
     const files = hasImages ? customizationData.images.filter(img => img instanceof File) : [];
-
-    console.log('📷 [CREATE CUSTOMIZATION] Images analysis:', {
-      hasImages,
-      totalImages: customizationData.images?.length || 0,
-      filesForUpload: files.length,
-      imageDetails: customizationData.images?.map(img => ({
-        name: img.name,
-        size: img.size,
-        type: img.type,
-        isFile: img instanceof File
-      })) || []
-    });
 
     // Transform frontend data to backend format
     const backendData = {
@@ -223,8 +206,6 @@ export const customizationService = {
       notes: customizationData.notes
     };
 
-    console.log('📤 [CREATE CUSTOMIZATION] Backend data being sent:', backendData);
-
     let response;
 
     if (files.length > 0) {
@@ -242,8 +223,6 @@ export const customizationService = {
       files.forEach((image, index) => {
         formData.append(`inspiration_images[${index}]`, image);
       });
-
-      console.log('📤 [CREATE CUSTOMIZATION] Sending as FormData with files');
 
       response = await apiClient.request('/customizations', {
         method: 'POST',
@@ -264,37 +243,17 @@ export const customizationService = {
         }
       };
 
-      console.log('📤 [CREATE CUSTOMIZATION] Sending as JSON (no files)');
       response = await apiClient.post('/customizations', jsonData);
     }
 
-    console.log('✅ [CREATE CUSTOMIZATION] Response received:', response);
     return response.data || response;
   },
 
   // Update an existing customization
   updateCustomization: async (id, customizationData) => {
-    console.log(`🔄 [UPDATE CUSTOMIZATION ${id}] Frontend data received:`, customizationData);
-    console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] Removed image IDs specifically:`, customizationData.removedImageIds);
-    console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] Type check - removedImageIds:`, typeof customizationData.removedImageIds, Array.isArray(customizationData.removedImageIds));
-    console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] Length check:`, customizationData.removedImageIds?.length);
-
     // Check if we have images to upload
     const hasImages = customizationData.images && customizationData.images.length > 0;
     const files = hasImages ? customizationData.images.filter(img => img instanceof File) : [];
-
-    console.log(`📷 [UPDATE CUSTOMIZATION ${id}] Images analysis:`, {
-      hasImages,
-      totalImages: customizationData.images?.length || 0,
-      filesForUpload: files.length,
-      removedImageIds: customizationData.removedImageIds || [],
-      imageDetails: customizationData.images?.map(img => ({
-        name: img.name,
-        size: img.size,
-        type: img.type,
-        isFile: img instanceof File
-      })) || []
-    });
 
     // Transform frontend data to backend format
     const backendData = {
@@ -314,12 +273,6 @@ export const customizationService = {
       // Add removed image IDs for server-side cleanup
       removed_image_ids: customizationData.removedImageIds || []
     };
-
-    console.log(`🔍 [UPDATE CUSTOMIZATION ${id}] Before assignment - customizationData.removedImageIds:`, customizationData.removedImageIds);
-    console.log(`🔍 [UPDATE CUSTOMIZATION ${id}] After assignment - backendData.removed_image_ids:`, backendData.removed_image_ids);
-
-    console.log(`📤 [UPDATE CUSTOMIZATION ${id}] Backend data being sent:`, backendData);
-    console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] Backend removed_image_ids specifically:`, backendData.removed_image_ids);
 
     let response;
 
@@ -348,16 +301,10 @@ export const customizationService = {
 
       // Add removed image IDs as array (proper FormData array format)
       if (backendData.removed_image_ids && backendData.removed_image_ids.length > 0) {
-        console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] Adding ${backendData.removed_image_ids.length} removed image IDs to FormData:`, backendData.removed_image_ids);
         backendData.removed_image_ids.forEach((imageId, index) => {
-          console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] Adding to FormData: removed_image_ids[${index}] = ${imageId}`);
           formData.append(`removed_image_ids[${index}]`, imageId);
         });
-      } else {
-        console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] No removed image IDs to add to FormData`);
       }
-
-      console.log(`📤 [UPDATE CUSTOMIZATION ${id}] Sending as FormData with files using method spoofing`);
 
       response = await apiClient.request(`/customizations/${id}`, {
         method: 'POST', // Use POST with method spoofing instead of PUT
@@ -379,12 +326,9 @@ export const customizationService = {
         removed_image_ids: customizationData.removedImageIds || []
       };
 
-      console.log(`📤 [UPDATE CUSTOMIZATION ${id}] Sending as JSON (no files)`);
-      console.log(`🗑️ [UPDATE CUSTOMIZATION ${id}] JSON removed_image_ids:`, jsonData.removed_image_ids);
       response = await apiClient.put(`/customizations/${id}`, jsonData);
     }
 
-    console.log(`✅ [UPDATE CUSTOMIZATION ${id}] Response received:`, response);
     return response.data || response;
   },
 

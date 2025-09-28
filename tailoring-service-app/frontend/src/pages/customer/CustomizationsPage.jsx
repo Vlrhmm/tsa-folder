@@ -29,7 +29,6 @@ const CustomizationsPage = ({ onCreateNew, onEdit, onView, onDelete }) => {
       const transformedData = response.map(transformBackendCustomization);
       setCustomizations(transformedData);
     } catch (err) {
-      console.error('Error fetching customizations:', err);
       setError('Failed to load customizations. Please try again.');
     } finally {
       setLoading(false);
@@ -56,7 +55,6 @@ const CustomizationsPage = ({ onCreateNew, onEdit, onView, onDelete }) => {
         setCustomizations(prev => prev.filter(c => c.id !== customizationId));
         if (onDelete) onDelete(customizationId);
       } catch (err) {
-        console.error('Error deleting customization:', err);
         setError('Failed to delete customization. Please try again.');
       }
     }

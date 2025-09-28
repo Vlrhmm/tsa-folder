@@ -35,12 +35,12 @@ class CustomizationImage extends Model
             $userId = $pathParts[1];
             $customizationId = $pathParts[2];
             $filename = $pathParts[3];
-            return config('app.url') . "/api/images/{$userId}/{$customizationId}/{$filename}";
+            return (config('app.asset_url') ?: config('app.url')) . "/api/images/{$userId}/{$customizationId}/{$filename}";
         }
 
         // Fallback to storage URL if path doesn't match expected format
-        $relativePath = Storage::url($this->file_path);
-        return config('app.url') . $relativePath;
+        $relativePath = Storage::disk('public')->url($this->file_path);
+        return $relativePath;
     }
 
     protected static function boot()

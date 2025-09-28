@@ -8,7 +8,6 @@ const BrowseTailorsPage = ({ tailors, setSelectedTailor }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const handleViewDesigns = (tailor) => {
-    console.log('View designs for tailor:', tailor.name);
   };
 
   return (

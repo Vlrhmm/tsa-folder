@@ -37,16 +37,7 @@ const useFileUpload = (initialImages = []) => {
   // Initialize with existing images on mount
   useEffect(() => {
     if (initialImages && initialImages.length > 0) {
-      console.log('🔄 [INIT IMAGES] Initializing with existing images:', {
-        imageCount: initialImages.length,
-        imageIds: initialImages.map(img => img.id).join(', ')
-      });
-
       const transformedImages = initialImages.map(transformApiImage);
-      console.log('✅ [INIT IMAGES] Images transformed:', {
-        transformedCount: transformedImages.length,
-        existingFlags: transformedImages.map(img => img.isExisting)
-      });
 
       setCustomUploads(prev => ({
         ...prev,
@@ -55,7 +46,6 @@ const useFileUpload = (initialImages = []) => {
 
       // Reset removed image IDs when initializing with new data
       if (removedImageIds.length > 0) {
-        console.log('🧹 [INIT IMAGES] Clearing stale removed image IDs:', removedImageIds);
         setRemovedImageIds([]);
       }
     }
@@ -99,21 +89,12 @@ const useFileUpload = (initialImages = []) => {
         setRemovedImageIds(prevRemoved => {
           // Validate we're not adding duplicates
           if (prevRemoved.includes(imageToRemove.id)) {
-            console.warn('⚠️ [REMOVE IMAGE] Image already marked for removal:', imageToRemove.id);
             return prevRemoved;
           }
 
           const newRemovedIds = [...prevRemoved, imageToRemove.id];
-          console.log('🗑️ [REMOVE IMAGE] Added to removal list:', {
-            imageId: imageToRemove.id,
-            imageName: imageToRemove.name || imageToRemove.original_name,
-            newRemovedIds: newRemovedIds,
-            totalMarkedForRemoval: newRemovedIds.length
-          });
           return newRemovedIds;
         });
-      } else if (imageToRemove?.isExisting) {
-        console.warn('⚠️ [REMOVE IMAGE] Existing image missing ID:', imageToRemove);
       }
       
 
@@ -139,11 +120,6 @@ const useFileUpload = (initialImages = []) => {
       if (existingImageIds.length > 0) {
         setRemovedImageIds(prevRemoved => {
           const newRemovedIds = [...prevRemoved, ...existingImageIds];
-          console.log('🗑️ [REMOVE ALL IMAGES] Added all existing images to removal list:', {
-            existingImageIds: existingImageIds,
-            totalImages: prev.inspiration.length,
-            newRemovedIds: newRemovedIds
-          });
           return newRemovedIds;
         });
       }
@@ -174,20 +150,11 @@ const useFileUpload = (initialImages = []) => {
 
   // Helper function to get image IDs marked for removal
   const getRemovedImageIds = () => {
-    console.log('📋 [GET REMOVED IDS] Current removed image IDs:', {
-      removedImageIds: removedImageIds,
-      count: removedImageIds.length,
-      ids: removedImageIds.join(', ') || 'none'
-    });
     return removedImageIds;
   };
 
   // Helper function to clear removed image IDs (after successful update)
   const clearRemovedImageIds = () => {
-    console.log('🧹 [CLEAR REMOVED IDS] Clearing removed image IDs list:', {
-      currentRemovedIds: removedImageIds,
-      countBeforeClear: removedImageIds.length
-    });
     setRemovedImageIds([]);
   };
 

@@ -20,8 +20,6 @@ const InspirationSection = ({
 
   // Helper function to get image source URL
   const getImageSrc = (image) => {
-    console.log('image: ', image);
-    
     // For unified image format: check if it has a file (new upload) or url (existing)
     if (image.file instanceof File) {
       return image.url; // blob URL created by useFileUpload
@@ -98,7 +96,6 @@ const InspirationSection = ({
                   alt={`Inspiration ${index + 1}`}
                   className="w-full h-24 object-cover rounded-lg border border-gray-200"
                   onError={(e) => {
-                    console.warn('Failed to load image:', image);
                     e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTMgM1YyMUgyMVYzSDNaTTUgNUgxOVYxOUg1VjVaTTcgN1YxN0gxN1Y3SDdaTTkgOVYxNUgxNVY5SDlaIiBmaWxsPSIjQ0NDIi8+Cjwvc3ZnPgo=';
                   }}
                 />

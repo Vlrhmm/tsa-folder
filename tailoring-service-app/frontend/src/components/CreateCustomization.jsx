@@ -82,14 +82,6 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
       const newFilesForUpload = getNewFilesForUpload();
       const removedImageIds = getRemovedImageIds();
 
-      console.log('💾 [SAVE CUSTOMIZATION] Preparing data for save:', {
-        hasExistingCustomization: !!existingCustomization,
-        customizationId: existingCustomization?.id,
-        newFilesCount: newFilesForUpload.length,
-        removedImageIds: removedImageIds,
-        hasRemovals: removedImageIds.length > 0,
-        currentImages: customUploads.inspiration?.length || 0
-      });
 
       const customizationData = {
         id: existingCustomization?.id || Date.now(),
@@ -132,19 +124,12 @@ const CreateCustomization = ({ onBack, onSave, existingCustomization = null }) =
         customUploads: customUploads
       };
 
-      console.log('📤 [SAVE CUSTOMIZATION] Final data being sent to API:', {
-        removedImageIds: customizationData.removedImageIds,
-        imagesForUpload: customizationData.images.length,
-        dataSize: JSON.stringify(customizationData).length
-      });
 
       await onSave?.(customizationData);
 
-      console.log('✅ [SAVE CUSTOMIZATION] Save successful, clearing removed image IDs');
       // Clear removed image IDs after successful save
       clearRemovedImageIds();
     } catch (error) {
-      console.error('Error saving customization:', error);
       setValidationErrors({ general: 'Failed to save customization. Please try again.' });
     } finally {
       setIsSubmitting(false);

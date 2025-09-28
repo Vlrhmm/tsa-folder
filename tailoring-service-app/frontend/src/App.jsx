@@ -91,7 +91,6 @@ const DashboardLayout = () => {
       setEditingCustomization(null);
       
     } catch (error) {
-      console.error('Error saving customization:', error);
       // Let the CreateCustomization component handle the error display
       throw error;
     }
