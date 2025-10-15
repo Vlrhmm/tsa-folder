@@ -3,13 +3,17 @@ import { Plus } from 'lucide-react';
 import CustomizationCard from '../../partials/cards/CustomizationCard';
 import Button from '../../partials/ui/Button';
 import LoadingSpinner from '../../partials/ui/LoadingSpinner';
-import { customizationService, transformBackendCustomization } from '../../services/api';
+import TailorSelectionModal from '../../partials/modals/TailorSelectionModal';
+import { customizationService, transformBackendCustomization, orderService } from '../../services/api';
 
 const CustomizationsPage = ({ onCreateNew, onEdit, onView, onDelete }) => {
   const [filter, setFilter] = useState('all');
   const [customizations, setCustomizations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [tailorModalOpen, setTailorModalOpen] = useState(false);
+  const [selectedCustomization, setSelectedCustomization] = useState(null);
+  const [submittingOrder, setSubmittingOrder] = useState(false);
 
   // Fetch customizations on component mount
   useEffect(() => {
@@ -57,6 +61,37 @@ const CustomizationsPage = ({ onCreateNew, onEdit, onView, onDelete }) => {
       } catch (err) {
         setError('Failed to delete customization. Please try again.');
       }
+    }
+  };
+
+  // Handle submit to tailor
+  const handleSubmitToTailor = (customization) => {
+    setSelectedCustomization(customization);
+    setTailorModalOpen(true);
+  };
+
+  // Handle tailor selection and order creation
+  const handleTailorSelection = async (orderData) => {
+    try {
+      setSubmittingOrder(true);
+      setError(null);
+
+      // Create the order
+      await orderService.createOrder(orderData);
+
+      // Close modal
+      setTailorModalOpen(false);
+      setSelectedCustomization(null);
+
+      // Show success message
+      alert('Order submitted successfully! The tailor will review your customization and provide a quote.');
+
+      // Optionally refresh customizations to update status
+      fetchCustomizations();
+    } catch (err) {
+      setError('Failed to submit order. Please try again.');
+    } finally {
+      setSubmittingOrder(false);
     }
   };
 
@@ -146,11 +181,36 @@ const CustomizationsPage = ({ onCreateNew, onEdit, onView, onDelete }) => {
                   onView={onView}
                   onEdit={onEdit}
                   onDelete={handleDelete}
+                  onSubmitToTailor={handleSubmitToTailor}
                 />
               ))}
             </div>
           )}
         </>
+      )}
+
+      {/* Tailor Selection Modal */}
+      {!submittingOrder && (
+        <TailorSelectionModal
+          isOpen={tailorModalOpen}
+          onClose={() => {
+            setTailorModalOpen(false);
+            setSelectedCustomization(null);
+          }}
+          onSelectTailor={handleTailorSelection}
+          customizationId={selectedCustomization?.id}
+          customizationName={selectedCustomization?.name}
+        />
+      )}
+
+      {/* Submitting Order Overlay */}
+      {submittingOrder && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+          <div className="bg-white rounded-lg p-6 flex items-center gap-3">
+            <LoadingSpinner />
+            <span className="text-gray-900">Submitting order...</span>
+          </div>
+        </div>
       )}
     </div>
   );

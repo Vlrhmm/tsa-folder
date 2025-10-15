@@ -415,5 +415,104 @@ export const transformFrontendCustomization = (frontendCustomization) => {
   return transformed;
 };
 
+// Order service for managing customer orders
+export const orderService = {
+  // Get all orders for the current user (customer or tailor)
+  getOrders: async (filters = {}) => {
+    const queryParams = new URLSearchParams();
+    if (filters.status) queryParams.append('status', filters.status);
+    if (filters.from_date) queryParams.append('from_date', filters.from_date);
+    if (filters.to_date) queryParams.append('to_date', filters.to_date);
+
+    const endpoint = `/orders${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+    const response = await apiClient.get(endpoint);
+
+    return response.data || response;
+  },
+
+  // Get a specific order by ID
+  getOrder: async (id) => {
+    const response = await apiClient.get(`/orders/${id}`);
+    return response.data || response;
+  },
+
+  // Create a new order (customer submits customization to tailor)
+  createOrder: async (orderData) => {
+    const backendData = {
+      tailor_id: orderData.tailorId,
+      customization_id: orderData.customizationId,
+      notes: orderData.notes,
+      due_date: orderData.dueDate
+    };
+
+    const response = await apiClient.post('/orders', backendData);
+    return response.data || response;
+  },
+
+  // Update an existing order
+  updateOrder: async (id, orderData) => {
+    const backendData = {
+      status: orderData.status,
+      quoted_price: orderData.quotedPrice,
+      agreed_price: orderData.agreedPrice,
+      notes: orderData.notes,
+      due_date: orderData.dueDate
+    };
+
+    const response = await apiClient.put(`/orders/${id}`, backendData);
+    return response.data || response;
+  },
+
+  // Delete an order
+  deleteOrder: async (id) => {
+    return await apiClient.delete(`/orders/${id}`);
+  },
+
+  // Accept an order (tailor only)
+  acceptOrder: async (id, acceptData) => {
+    const backendData = {
+      quoted_price: acceptData.quotedPrice,
+      due_date: acceptData.dueDate,
+      notes: acceptData.notes
+    };
+
+    const response = await apiClient.post(`/orders/${id}/accept`, backendData);
+    return response.data || response;
+  },
+
+  // Reject an order (tailor only)
+  rejectOrder: async (id, notes) => {
+    const response = await apiClient.post(`/orders/${id}/reject`, { notes });
+    return response.data || response;
+  },
+
+  // Approve quoted price (customer only)
+  approvePrice: async (id) => {
+    const response = await apiClient.post(`/orders/${id}/approve-price`);
+    return response.data || response;
+  }
+};
+
+// Tailor service for browsing and filtering tailors
+export const tailorService = {
+  // Get all tailors (users with user_type = 'tailor')
+  getTailors: async (filters = {}) => {
+    const queryParams = new URLSearchParams();
+    if (filters.search) queryParams.append('search', filters.search);
+    if (filters.specialty) queryParams.append('specialty', filters.specialty);
+
+    const endpoint = `/tailors${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+    const response = await apiClient.get(endpoint);
+
+    return response.data || response;
+  },
+
+  // Get a specific tailor by ID
+  getTailor: async (id) => {
+    const response = await apiClient.get(`/tailors/${id}`);
+    return response.data || response;
+  }
+};
+
 // Export API client for other services
 export default apiClient;

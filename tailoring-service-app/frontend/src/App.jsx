@@ -6,6 +6,7 @@ import PublicRoute from './components/PublicRoute';
 import Header from './partials/layout/Header';
 import Sidebar from './partials/layout/Sidebar';
 import DashboardPage from './pages/tailor/DashboardPage';
+import OrdersManagementPage from './pages/tailor/OrdersManagementPage';
 import BrowseTailorsPage from './pages/customer/BrowseTailorsPage';
 import CustomizationsPage from './pages/customer/CustomizationsPage';
 import CustomerOrders from './components/CustomerOrders';
@@ -109,7 +110,7 @@ const DashboardLayout = () => {
         case 'customers':
           return <div className="p-4">Customers Management (Coming Soon)</div>;
         case 'orders':
-          return <div className="p-4">Orders Management (Coming Soon)</div>;
+          return <OrdersManagementPage />;
         case 'suppliers':
           return <div className="p-4">Suppliers Management (Coming Soon)</div>;
         case 'website':

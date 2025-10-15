@@ -1,8 +1,8 @@
-import { Edit3, Eye, Trash2 } from 'lucide-react';
+import { Edit3, Eye, Trash2, Send } from 'lucide-react';
 import StatusBadge from '../ui/StatusBadge';
 import Button from '../ui/Button';
 
-const CustomizationCard = ({ customization, onView, onEdit, onDelete }) => {
+const CustomizationCard = ({ customization, onView, onEdit, onDelete, onSubmitToTailor }) => {
   const getOutfitTypeIcon = (outfitType) => {
     const iconStyle = "w-8 h-8 p-1.5 rounded-lg bg-blue-50 text-blue-600";
     
@@ -95,32 +95,48 @@ const CustomizationCard = ({ customization, onView, onEdit, onDelete }) => {
 
       {/* Card Actions */}
       <div className="border-t border-gray-100 px-6 py-4">
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => onView && onView(customization)}
-            className="flex-1 flex items-center justify-center gap-2"
-          >
-            <Eye className="h-4 w-4" />
-            View
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => onEdit && onEdit(customization)}
-            className="flex-1 flex items-center justify-center gap-2"
-          >
-            <Edit3 className="h-4 w-4" />
-            Edit
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onDelete && onDelete(customization.id)}
-            className="px-3 text-red-600 hover:bg-red-50"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
+        <div className="space-y-2">
+          {/* Primary Actions */}
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => onView && onView(customization)}
+              className="flex-1 flex items-center justify-center gap-2"
+            >
+              <Eye className="h-4 w-4" />
+              View
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => onEdit && onEdit(customization)}
+              className="flex-1 flex items-center justify-center gap-2"
+            >
+              <Edit3 className="h-4 w-4" />
+              Edit
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onDelete && onDelete(customization.id)}
+              className="px-3 text-red-600 hover:bg-red-50"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {/* Submit to Tailor Action - show for draft customizations */}
+          {onSubmitToTailor && customization.status?.toLowerCase() === 'draft' && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => onSubmitToTailor(customization)}
+              className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700"
+            >
+              <Send className="h-4 w-4" />
+              Submit to Tailor
+            </Button>
+          )}
         </div>
       </div>
     </div>
