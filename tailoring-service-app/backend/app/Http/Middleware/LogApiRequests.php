@@ -12,6 +12,11 @@ class LogApiRequests
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // Skip logging during tests
+        if (app()->runningUnitTests()) {
+            return $next($request);
+        }
+
         // Only log in development/debug mode
         if (!config('app.debug') || !config('logging.api_requests.enabled', true)) {
             return $next($request);

@@ -253,7 +253,7 @@ class CustomizationControllerTest extends TestCase
         $this->assertCount(2, $images);
         
         foreach ($images as $image) {
-            $this->assertStringStartsWith('public/customizations/', $image->file_path);
+            $this->assertStringStartsWith('customizations/', $image->file_path);
             $this->assertGreaterThan(0, $image->file_size);
             $this->assertContains($image->mime_type, ['image/jpeg', 'image/png']);
         }

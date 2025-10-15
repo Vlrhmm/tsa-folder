@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\CustomizationController;
 use App\Http\Controllers\Api\CustomFabricController;
 use App\Http\Controllers\Api\FabricController;
 use App\Http\Controllers\Api\LogController;
+use App\Http\Controllers\Api\OrderController;
 
 /*
 |--------------------------------------------------------------------------
@@ -65,6 +66,12 @@ Route::middleware('auth:api')->group(function () {
     Route::get('custom-fabrics', [CustomFabricController::class, 'index']);
     Route::post('custom-fabrics/upload', [CustomFabricController::class, 'upload']);
     Route::delete('custom-fabrics/{customFabricImage}', [CustomFabricController::class, 'destroy']);
+
+    // Orders
+    Route::apiResource('orders', OrderController::class);
+    Route::post('orders/{order}/accept', [OrderController::class, 'accept']);
+    Route::post('orders/{order}/reject', [OrderController::class, 'reject']);
+    Route::post('orders/{order}/approve-price', [OrderController::class, 'approvePrice']);
 });
 
 // Public image serving route (for authenticated users to access their images)
