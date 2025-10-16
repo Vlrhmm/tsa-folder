@@ -498,8 +498,15 @@ export const tailorService = {
   // Get all tailors (users with user_type = 'tailor')
   getTailors: async (filters = {}) => {
     const queryParams = new URLSearchParams();
+
+    // Add all filter parameters
     if (filters.search) queryParams.append('search', filters.search);
     if (filters.specialty) queryParams.append('specialty', filters.specialty);
+    if (filters.min_rating) queryParams.append('min_rating', filters.min_rating);
+    if (filters.location) queryParams.append('location', filters.location);
+    if (filters.sort_by) queryParams.append('sort_by', filters.sort_by);
+    if (filters.page) queryParams.append('page', filters.page);
+    if (filters.per_page) queryParams.append('per_page', filters.per_page);
 
     const endpoint = `/tailors${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
     const response = await apiClient.get(endpoint);

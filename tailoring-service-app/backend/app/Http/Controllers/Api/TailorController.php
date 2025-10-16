@@ -27,11 +27,9 @@ class TailorController extends Controller
         $validated = $request->validate([
             'search' => 'nullable|string|max:255',
             'location' => 'nullable|string|max:255',
-            'specialty' => 'nullable|array',
-            'specialty.*' => 'string|max:100',
+            'specialty' => 'nullable|string|max:100',
             'min_rating' => 'nullable|numeric|min:0|max:5',
-            'sort_by' => 'nullable|in:rating,review_count,created_at,name',
-            'sort_order' => 'nullable|in:asc,desc',
+            'sort_by' => 'nullable|string|in:rating_desc,rating_asc,reviews_desc,reviews_asc,name_asc,name_desc,newest,oldest',
             'per_page' => 'nullable|integer|min:1|max:50',
             'page' => 'nullable|integer|min:1',
         ]);
@@ -45,12 +43,13 @@ class TailorController extends Controller
                 $query->where('status', 'completed');
             }]);
 
-        // Apply search filter (name or business_name)
+        // Apply search filter (name, business_name, or location)
         if ($request->filled('search')) {
             $search = $validated['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%")
-                  ->orWhere('business_name', 'LIKE', "%{$search}%");
+                  ->orWhere('business_name', 'LIKE', "%{$search}%")
+                  ->orWhere('location', 'LIKE', "%{$search}%");
             });
         }
 
@@ -60,14 +59,11 @@ class TailorController extends Controller
             $query->where('location', 'LIKE', "%{$location}%");
         }
 
-        // Apply specialty (tags) filter
+        // Apply specialty (tags) filter - search for specialty in tags (case-insensitive)
         if ($request->filled('specialty')) {
-            $specialties = $validated['specialty'];
-            $query->where(function ($q) use ($specialties) {
-                foreach ($specialties as $specialty) {
-                    $q->whereJsonContains('tags', $specialty);
-                }
-            });
+            $specialty = $validated['specialty'];
+            // For SQLite: check if the tags JSON array contains the specialty (case-insensitive)
+            $query->whereRaw("LOWER(tags) LIKE ?", ['%' . strtolower($specialty) . '%']);
         }
 
         // Apply minimum rating filter
@@ -75,20 +71,35 @@ class TailorController extends Controller
             $query->where('rating', '>=', $validated['min_rating']);
         }
 
-        // Apply sorting
-        $sortBy = $validated['sort_by'] ?? 'rating';
-        $sortOrder = $validated['sort_order'] ?? 'desc';
+        // Parse combined sort_by parameter
+        $sortBy = $validated['sort_by'] ?? 'rating_desc';
+
+        // Map frontend sort values to database columns
+        $sortMapping = [
+            'rating_desc' => ['column' => 'rating', 'direction' => 'desc'],
+            'rating_asc' => ['column' => 'rating', 'direction' => 'asc'],
+            'reviews_desc' => ['column' => 'review_count', 'direction' => 'desc'],
+            'reviews_asc' => ['column' => 'review_count', 'direction' => 'asc'],
+            'name_asc' => ['column' => 'name', 'direction' => 'asc'],
+            'name_desc' => ['column' => 'name', 'direction' => 'desc'],
+            'newest' => ['column' => 'created_at', 'direction' => 'desc'],
+            'oldest' => ['column' => 'created_at', 'direction' => 'asc'],
+        ];
+
+        $sortConfig = $sortMapping[$sortBy] ?? ['column' => 'rating', 'direction' => 'desc'];
+        $sortColumn = $sortConfig['column'];
+        $sortDirection = $sortConfig['direction'];
 
         // Handle null ratings - put them at the end when sorting by rating
-        if ($sortBy === 'rating') {
+        if ($sortColumn === 'rating') {
             $query->orderByRaw('CASE WHEN rating IS NULL THEN 1 ELSE 0 END')
-                  ->orderBy('rating', $sortOrder);
+                  ->orderBy('rating', $sortDirection);
         } else {
-            $query->orderBy($sortBy, $sortOrder);
+            $query->orderBy($sortColumn, $sortDirection);
         }
 
-        // Add secondary sort by name for consistency
-        if ($sortBy !== 'name') {
+        // Add secondary sort by name for consistency (except when already sorting by name)
+        if ($sortColumn !== 'name') {
             $query->orderBy('name', 'asc');
         }
 
@@ -96,7 +107,7 @@ class TailorController extends Controller
         $perPage = $validated['per_page'] ?? 12;
         $tailors = $query->paginate($perPage);
 
-        // Format response
+        // Format response for frontend compatibility
         $formattedTailors = $tailors->map(function ($tailor) {
             return [
                 'id' => $tailor->id,
@@ -108,7 +119,8 @@ class TailorController extends Controller
                 'contact_phone' => $tailor->contact_phone,
                 'years_of_experience' => $tailor->years_of_experience,
                 'tags' => $tailor->tags ?? [],
-                'rating' => $tailor->rating ? number_format((float)$tailor->rating, 2) : null,
+                'specialties' => $tailor->tags ?? [], // Alias for compatibility
+                'rating' => $tailor->rating ? round((float)$tailor->rating, 1) : null,
                 'review_count' => $tailor->review_count ?? 0,
                 'profile_image_url' => $tailor->profile_image_url,
                 'portfolio_images' => $tailor->portfolioImages->map(function ($image) {
@@ -125,16 +137,15 @@ class TailorController extends Controller
             ];
         });
 
+        // Return in format expected by frontend
         return response()->json([
-            'tailors' => $formattedTailors,
-            'pagination' => [
-                'total' => $tailors->total(),
-                'per_page' => $tailors->perPage(),
-                'current_page' => $tailors->currentPage(),
-                'last_page' => $tailors->lastPage(),
-                'from' => $tailors->firstItem(),
-                'to' => $tailors->lastItem(),
-            ],
+            'data' => $formattedTailors,
+            'current_page' => $tailors->currentPage(),
+            'last_page' => $tailors->lastPage(),
+            'per_page' => $tailors->perPage(),
+            'total' => $tailors->total(),
+            'from' => $tailors->firstItem(),
+            'to' => $tailors->lastItem(),
         ]);
     }
 

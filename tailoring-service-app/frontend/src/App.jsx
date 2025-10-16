@@ -21,11 +21,10 @@ import LoginPage from './pages/auth/LoginPage';
 import Register from './components/auth/Register';
 import ForgotPassword from './components/auth/ForgotPassword';
 import CreateCustomization from './components/CreateCustomization';
-import { 
-  tailorData, 
-  tailors, 
-  orders, 
-  tailorNavItems, 
+import {
+  tailorData,
+  orders,
+  tailorNavItems,
   customerNavItems
 } from './data/sampleData';
 import { useAuth } from './context/AuthContext';
@@ -131,7 +130,7 @@ const DashboardLayout = () => {
     } else {
       switch (activeSection) {
         case 'browse':
-          return <BrowseTailorsPage tailors={tailors} setSelectedTailor={setSelectedTailor} />;
+          return <BrowseTailorsPage setSelectedTailor={setSelectedTailor} />;
         case 'customizations':
           if (customizationView === 'create' || customizationView === 'edit') {
             return (
@@ -159,7 +158,7 @@ const DashboardLayout = () => {
         case 'settings':
           return <div className="p-4">Settings (Coming Soon)</div>;
         default:
-          return <BrowseTailorsPage tailors={tailors} setSelectedTailor={setSelectedTailor} />;
+          return <BrowseTailorsPage setSelectedTailor={setSelectedTailor} />;
       }
     }
   };

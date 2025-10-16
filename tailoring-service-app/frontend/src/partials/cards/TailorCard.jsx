@@ -3,9 +3,9 @@ import Button from '../ui/Button';
 import StarRating from '../ui/StarRating';
 
 const TailorCard = ({ tailor, onContact, onViewDesigns, onClick }) => {
-  // Get rating and review count from tailor data
-  const rating = tailor.average_rating || tailor.rating || 0;
-  const reviewCount = tailor.total_reviews || tailor.reviews || 0;
+  // Get rating and review count from tailor data (convert to numbers if needed)
+  const rating = parseFloat(tailor.rating || tailor.average_rating) || 0;
+  const reviewCount = parseInt(tailor.review_count || tailor.total_reviews || tailor.reviews) || 0;
 
   return (
     <div
