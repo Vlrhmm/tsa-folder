@@ -10,9 +10,11 @@ import OrdersManagementPage from './pages/tailor/OrdersManagementPage';
 import CustomersPage from './pages/tailor/CustomersPage';
 import SuppliersPage from './pages/tailor/SuppliersPage';
 import ProfileSettingsPage from './pages/tailor/ProfileSettingsPage';
+import ReviewsManagementPage from './pages/tailor/ReviewsManagementPage';
 import BrowseTailorsPage from './pages/customer/BrowseTailorsPage';
 import CustomizationsPage from './pages/customer/CustomizationsPage';
 import TailorProfilePage from './pages/customer/TailorProfilePage';
+import MyReviewsPage from './pages/customer/MyReviewsPage';
 import CustomerOrders from './components/CustomerOrders';
 import ContactTailorModal from './components/ContactTailorModal';
 import LoginPage from './pages/auth/LoginPage';
@@ -115,6 +117,8 @@ const DashboardLayout = () => {
           return <CustomersPage />;
         case 'orders':
           return <OrdersManagementPage />;
+        case 'reviews':
+          return <ReviewsManagementPage />;
         case 'suppliers':
           return <SuppliersPage />;
         case 'website':
@@ -148,6 +152,8 @@ const DashboardLayout = () => {
           );
         case 'orders':
           return <CustomerOrders />;
+        case 'reviews':
+          return <MyReviewsPage />;
         case 'profile':
           return <div className="p-4">Profile Settings (Coming Soon)</div>;
         case 'settings':

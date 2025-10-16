@@ -1,4 +1,4 @@
-import { TrendingUp, Search, FileText, Users, Package, Globe, Settings, User, Palette } from 'lucide-react';
+import { TrendingUp, Search, FileText, Users, Package, Globe, Settings, User, Palette, Star } from 'lucide-react';
 
 export const tailorData = {
   profile: {
@@ -123,6 +123,7 @@ export const tailorNavItems = [
   { id: 'dashboard', label: 'Dashboard', icon: TrendingUp },
   { id: 'customers', label: 'Customers', icon: Users },
   { id: 'orders', label: 'Orders', icon: FileText },
+  { id: 'reviews', label: 'Reviews', icon: Star },
   { id: 'suppliers', label: 'Suppliers', icon: Package },
   { id: 'website', label: 'Website', icon: Globe },
   { id: 'settings', label: 'Settings', icon: Settings }
@@ -132,6 +133,7 @@ export const customerNavItems = [
   { id: 'browse', label: 'Browse Tailors', icon: Search },
   { id: 'customizations', label: 'My Customizations', icon: Palette },
   { id: 'orders', label: 'My Orders', icon: FileText },
+  { id: 'reviews', label: 'My Reviews', icon: Star },
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'settings', label: 'Settings', icon: Settings }
 ];
