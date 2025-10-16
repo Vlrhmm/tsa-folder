@@ -82,4 +82,29 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->hasMany(CustomFabricImage::class);
     }
+
+    public function ordersAsTailor(): HasMany
+    {
+        return $this->hasMany(Order::class, 'tailor_id');
+    }
+
+    public function ordersAsCustomer(): HasMany
+    {
+        return $this->hasMany(Order::class, 'customer_id');
+    }
+
+    public function customerNotes(): HasMany
+    {
+        return $this->hasMany(CustomerNote::class, 'tailor_id');
+    }
+
+    public function tailorNotes(): HasMany
+    {
+        return $this->hasMany(CustomerNote::class, 'customer_id');
+    }
+
+    public function suppliers(): HasMany
+    {
+        return $this->hasMany(Supplier::class, 'tailor_id');
+    }
 }

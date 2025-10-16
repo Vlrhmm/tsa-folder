@@ -7,6 +7,8 @@ import Header from './partials/layout/Header';
 import Sidebar from './partials/layout/Sidebar';
 import DashboardPage from './pages/tailor/DashboardPage';
 import OrdersManagementPage from './pages/tailor/OrdersManagementPage';
+import CustomersPage from './pages/tailor/CustomersPage';
+import SuppliersPage from './pages/tailor/SuppliersPage';
 import BrowseTailorsPage from './pages/customer/BrowseTailorsPage';
 import CustomizationsPage from './pages/customer/CustomizationsPage';
 import CustomerOrders from './components/CustomerOrders';
@@ -108,11 +110,11 @@ const DashboardLayout = () => {
         case 'dashboard':
           return <DashboardPage tailorData={tailorData} orders={orders} />;
         case 'customers':
-          return <div className="p-4">Customers Management (Coming Soon)</div>;
+          return <CustomersPage />;
         case 'orders':
           return <OrdersManagementPage />;
         case 'suppliers':
-          return <div className="p-4">Suppliers Management (Coming Soon)</div>;
+          return <SuppliersPage />;
         case 'website':
           return <div className="p-4">Website Settings (Coming Soon)</div>;
         case 'settings':

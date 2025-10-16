@@ -6,9 +6,11 @@ use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustomizationController;
 use App\Http\Controllers\Api\CustomFabricController;
+use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\FabricController;
 use App\Http\Controllers\Api\LogController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\SupplierController;
 
 /*
 |--------------------------------------------------------------------------
@@ -72,6 +74,18 @@ Route::middleware('auth:api')->group(function () {
     Route::post('orders/{order}/accept', [OrderController::class, 'accept']);
     Route::post('orders/{order}/reject', [OrderController::class, 'reject']);
     Route::post('orders/{order}/approve-price', [OrderController::class, 'approvePrice']);
+
+    // Customer Management (for Tailors)
+    Route::prefix('customers')->group(function () {
+        Route::get('/', [CustomerController::class, 'index']);
+        Route::get('/{customer}', [CustomerController::class, 'show']);
+        Route::get('/{customer}/orders', [CustomerController::class, 'orders']);
+        Route::get('/{customer}/notes', [CustomerController::class, 'getNotes']);
+        Route::put('/{customer}/notes', [CustomerController::class, 'updateNotes']);
+    });
+
+    // Supplier Management (for Tailors)
+    Route::apiResource('suppliers', SupplierController::class);
 });
 
 // Public image serving route (for authenticated users to access their images)

@@ -514,5 +514,100 @@ export const tailorService = {
   }
 };
 
+// Customer service for tailor's customer management
+export const customerService = {
+  // Get all customers for the logged-in tailor
+  getCustomers: async (filters = {}) => {
+    const queryParams = new URLSearchParams();
+    if (filters.search) queryParams.append('search', filters.search);
+
+    const endpoint = `/customers${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+    const response = await apiClient.get(endpoint);
+
+    return response.data || response;
+  },
+
+  // Get a specific customer profile
+  getCustomer: async (id) => {
+    const response = await apiClient.get(`/customers/${id}`);
+    return response.data || response;
+  },
+
+  // Get customer's order history
+  getCustomerOrders: async (id, filters = {}) => {
+    const queryParams = new URLSearchParams();
+    if (filters.status) queryParams.append('status', filters.status);
+
+    const endpoint = `/customers/${id}/orders${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
+    const response = await apiClient.get(endpoint);
+
+    return response.data || response;
+  },
+
+  // Get customer notes
+  getCustomerNotes: async (id) => {
+    const response = await apiClient.get(`/customers/${id}/notes`);
+    return response.data || response;
+  },
+
+  // Update customer notes
+  updateCustomerNotes: async (id, notes) => {
+    const response = await apiClient.put(`/customers/${id}/notes`, { notes });
+    return response.data || response;
+  }
+};
+
+// Supplier service for tailor's supplier management
+export const supplierService = {
+  // Get all suppliers for the logged-in tailor
+  getSuppliers: async () => {
+    const response = await apiClient.get('/suppliers');
+    return response.suppliers || response.data || response;
+  },
+
+  // Get a specific supplier by ID
+  getSupplier: async (id) => {
+    const response = await apiClient.get(`/suppliers/${id}`);
+    return response.supplier || response.data || response;
+  },
+
+  // Create a new supplier
+  createSupplier: async (supplierData) => {
+    const backendData = {
+      name: supplierData.name,
+      contact_person: supplierData.contactPerson,
+      email: supplierData.email,
+      phone: supplierData.phone,
+      address: supplierData.address,
+      website: supplierData.website,
+      notes: supplierData.notes
+    };
+
+    const response = await apiClient.post('/suppliers', backendData);
+    return response.supplier || response.data || response;
+  },
+
+  // Update an existing supplier
+  updateSupplier: async (id, supplierData) => {
+    const backendData = {
+      name: supplierData.name,
+      contact_person: supplierData.contactPerson,
+      email: supplierData.email,
+      phone: supplierData.phone,
+      address: supplierData.address,
+      website: supplierData.website,
+      notes: supplierData.notes
+    };
+
+    const response = await apiClient.put(`/suppliers/${id}`, backendData);
+    return response.supplier || response.data || response;
+  },
+
+  // Delete a supplier
+  deleteSupplier: async (id) => {
+    return await apiClient.delete(`/suppliers/${id}`);
+  }
+};
+
 // Export API client for other services
 export default apiClient;
