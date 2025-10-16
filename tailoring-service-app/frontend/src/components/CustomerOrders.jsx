@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Scissors, DollarSign, Calendar, X, Clock, User, Ruler, Palette } from 'lucide-react';
+import { Scissors, DollarSign, Calendar, X, Clock, User, Ruler, Palette, Star } from 'lucide-react';
 import LoadingSpinner from '../partials/ui/LoadingSpinner';
 import Button from '../partials/ui/Button';
+import ReviewModal from '../partials/modals/ReviewModal';
 import { orderService } from '../services/api';
 
 const CustomerOrders = () => {
@@ -11,6 +12,8 @@ const CustomerOrders = () => {
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [orderToReview, setOrderToReview] = useState(null);
 
   // Fetch orders on component mount
   useEffect(() => {
@@ -55,6 +58,25 @@ const CustomerOrders = () => {
   const closeDetailsModal = () => {
     setDetailsModalOpen(false);
     setSelectedOrder(null);
+  };
+
+  // Open review modal
+  const openReviewModal = (order) => {
+    setOrderToReview(order);
+    setReviewModalOpen(true);
+  };
+
+  // Close review modal
+  const closeReviewModal = () => {
+    setReviewModalOpen(false);
+    setOrderToReview(null);
+  };
+
+  // Handle review submission success
+  const handleReviewSuccess = () => {
+    // Refresh orders to update review status
+    fetchOrders();
+    closeReviewModal();
   };
 
   // Map backend status to display status
@@ -253,6 +275,19 @@ const CustomerOrders = () => {
                               className="bg-green-600 hover:bg-green-700"
                             >
                               Approve ${parseFloat(order.quoted_price).toFixed(2)}
+                            </Button>
+                          )}
+
+                          {/* Write Review Button for Completed Orders */}
+                          {order.status === 'completed' && !order.review && (
+                            <Button
+                              size="sm"
+                              onClick={() => openReviewModal(order)}
+                              variant="secondary"
+                              className="border-yellow-400 text-yellow-700 hover:bg-yellow-50"
+                            >
+                              <Star className="h-4 w-4 mr-1" />
+                              Write Review
                             </Button>
                           )}
 
@@ -537,6 +572,16 @@ const CustomerOrders = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Review Modal */}
+      {reviewModalOpen && orderToReview && (
+        <ReviewModal
+          isOpen={reviewModalOpen}
+          onClose={closeReviewModal}
+          order={orderToReview}
+          onSuccess={handleReviewSuccess}
+        />
       )}
     </div>
   );

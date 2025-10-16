@@ -19,9 +19,9 @@ class OrderFactory extends Factory
     public function definition(): array
     {
         return [
-            'customer_id' => User::factory()->create(['user_type' => 'customer'])->id,
-            'tailor_id' => User::factory()->create(['user_type' => 'tailor'])->id,
-            'customization_id' => Customization::factory()->create()->id,
+            'customer_id' => User::factory(['user_type' => 'customer']),
+            'tailor_id' => User::factory(['user_type' => 'tailor']),
+            'customization_id' => Customization::factory(),
             'status' => $this->faker->randomElement(['pending', 'accepted', 'in_progress', 'completed', 'cancelled']),
             'quoted_price' => $this->faker->optional(0.7)->randomFloat(2, 50, 1000),
             'agreed_price' => $this->faker->optional(0.5)->randomFloat(2, 50, 1000),

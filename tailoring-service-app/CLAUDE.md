@@ -195,3 +195,4 @@ The project includes Docker containerization for both development and production
 - `.dockerignore` files exclude unnecessary files from build context
 - Network isolation with dedicated `tailoring-network`
 - assume both frontend and backend servers are always on
+- both frontend and backend servers are running in docker containers

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Filter } from 'lucide-react';
 import TailorCard from '../../partials/cards/TailorCard';
 import SearchBar from '../../partials/ui/SearchBar';
@@ -6,8 +7,15 @@ import Button from '../../partials/ui/Button';
 
 const BrowseTailorsPage = ({ tailors, setSelectedTailor }) => {
   const [searchTerm, setSearchTerm] = useState('');
+  const navigate = useNavigate();
+
+  const handleViewTailorProfile = (tailor) => {
+    navigate(`/tailor/${tailor.id}`);
+  };
 
   const handleViewDesigns = (tailor) => {
+    // For now, navigate to profile page
+    navigate(`/tailor/${tailor.id}`);
   };
 
   return (
@@ -34,6 +42,7 @@ const BrowseTailorsPage = ({ tailors, setSelectedTailor }) => {
             tailor={tailor}
             onContact={setSelectedTailor}
             onViewDesigns={handleViewDesigns}
+            onClick={() => handleViewTailorProfile(tailor)}
           />
         ))}
       </div>

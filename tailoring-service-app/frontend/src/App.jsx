@@ -12,6 +12,7 @@ import SuppliersPage from './pages/tailor/SuppliersPage';
 import ProfileSettingsPage from './pages/tailor/ProfileSettingsPage';
 import BrowseTailorsPage from './pages/customer/BrowseTailorsPage';
 import CustomizationsPage from './pages/customer/CustomizationsPage';
+import TailorProfilePage from './pages/customer/TailorProfilePage';
 import CustomerOrders from './components/CustomerOrders';
 import ContactTailorModal from './components/ContactTailorModal';
 import LoginPage from './pages/auth/LoginPage';
@@ -230,6 +231,13 @@ const App = () => {
           <Route path="/browse" element={
             <ProtectedRoute requiredUserType="customer">
               <DashboardLayout />
+            </ProtectedRoute>
+          } />
+
+          {/* Tailor Profile Page */}
+          <Route path="/tailor/:tailorId" element={
+            <ProtectedRoute requiredUserType="customer">
+              <TailorProfilePage />
             </ProtectedRoute>
           } />
 

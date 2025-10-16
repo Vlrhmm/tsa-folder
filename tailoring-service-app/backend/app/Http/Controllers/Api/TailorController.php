@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class TailorController extends Controller
+{
+    /**
+     * Get list of tailors with filtering, search, and pagination
+     *
+     * Query Parameters:
+     * - search: Search by name or business name
+     * - location: Filter by location (partial match)
+     * - specialty: Filter by specialty tags (can be multiple)
+     * - min_rating: Filter by minimum rating
+     * - sort_by: Sort field (rating, review_count, created_at, name)
+     * - sort_order: Sort order (asc, desc)
+     * - per_page: Items per page (default: 12)
+     * - page: Current page number
+     */
+    public function index(Request $request)
+    {
+        $validated = $request->validate([
+            'search' => 'nullable|string|max:255',
+            'location' => 'nullable|string|max:255',
+            'specialty' => 'nullable|array',
+            'specialty.*' => 'string|max:100',
+            'min_rating' => 'nullable|numeric|min:0|max:5',
+            'sort_by' => 'nullable|in:rating,review_count,created_at,name',
+            'sort_order' => 'nullable|in:asc,desc',
+            'per_page' => 'nullable|integer|min:1|max:50',
+            'page' => 'nullable|integer|min:1',
+        ]);
+
+        // Start query with only tailors
+        $query = User::where('user_type', 'tailor')
+            ->with(['portfolioImages' => function ($query) {
+                $query->orderBy('order', 'asc');
+            }])
+            ->withCount(['ordersAsTailor as completed_orders_count' => function ($query) {
+                $query->where('status', 'completed');
+            }]);
+
+        // Apply search filter (name or business_name)
+        if ($request->filled('search')) {
+            $search = $validated['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('business_name', 'LIKE', "%{$search}%");
+            });
+        }
+
+        // Apply location filter
+        if ($request->filled('location')) {
+            $location = $validated['location'];
+            $query->where('location', 'LIKE', "%{$location}%");
+        }
+
+        // Apply specialty (tags) filter
+        if ($request->filled('specialty')) {
+            $specialties = $validated['specialty'];
+            $query->where(function ($q) use ($specialties) {
+                foreach ($specialties as $specialty) {
+                    $q->whereJsonContains('tags', $specialty);
+                }
+            });
+        }
+
+        // Apply minimum rating filter
+        if ($request->filled('min_rating')) {
+            $query->where('rating', '>=', $validated['min_rating']);
+        }
+
+        // Apply sorting
+        $sortBy = $validated['sort_by'] ?? 'rating';
+        $sortOrder = $validated['sort_order'] ?? 'desc';
+
+        // Handle null ratings - put them at the end when sorting by rating
+        if ($sortBy === 'rating') {
+            $query->orderByRaw('CASE WHEN rating IS NULL THEN 1 ELSE 0 END')
+                  ->orderBy('rating', $sortOrder);
+        } else {
+            $query->orderBy($sortBy, $sortOrder);
+        }
+
+        // Add secondary sort by name for consistency
+        if ($sortBy !== 'name') {
+            $query->orderBy('name', 'asc');
+        }
+
+        // Paginate results
+        $perPage = $validated['per_page'] ?? 12;
+        $tailors = $query->paginate($perPage);
+
+        // Format response
+        $formattedTailors = $tailors->map(function ($tailor) {
+            return [
+                'id' => $tailor->id,
+                'name' => $tailor->name,
+                'business_name' => $tailor->business_name,
+                'bio' => $tailor->bio,
+                'location' => $tailor->location,
+                'address' => $tailor->address,
+                'contact_phone' => $tailor->contact_phone,
+                'years_of_experience' => $tailor->years_of_experience,
+                'tags' => $tailor->tags ?? [],
+                'rating' => $tailor->rating ? number_format((float)$tailor->rating, 2) : null,
+                'review_count' => $tailor->review_count ?? 0,
+                'profile_image_url' => $tailor->profile_image_url,
+                'portfolio_images' => $tailor->portfolioImages->map(function ($image) {
+                    return [
+                        'id' => $image->id,
+                        'image_url' => $image->image_url,
+                        'title' => $image->title,
+                        'order' => $image->order,
+                    ];
+                }),
+                'completed_orders_count' => $tailor->completed_orders_count ?? 0,
+                'member_since' => $tailor->created_at->format('Y-m-d'),
+                'business_hours' => $tailor->business_hours,
+            ];
+        });
+
+        return response()->json([
+            'tailors' => $formattedTailors,
+            'pagination' => [
+                'total' => $tailors->total(),
+                'per_page' => $tailors->perPage(),
+                'current_page' => $tailors->currentPage(),
+                'last_page' => $tailors->lastPage(),
+                'from' => $tailors->firstItem(),
+                'to' => $tailors->lastItem(),
+            ],
+        ]);
+    }
+
+    /**
+     * Get single tailor details with full information
+     *
+     * @param int $id Tailor user ID
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function show($id)
+    {
+        $tailor = User::where('user_type', 'tailor')
+            ->where('id', $id)
+            ->with(['portfolioImages' => function ($query) {
+                $query->orderBy('order', 'asc');
+            }])
+            ->withCount(['ordersAsTailor as completed_orders_count' => function ($query) {
+                $query->where('status', 'completed');
+            }])
+            ->first();
+
+        if (!$tailor) {
+            return response()->json([
+                'message' => 'Tailor not found'
+            ], 404);
+        }
+
+        return response()->json([
+            'tailor' => [
+                'id' => $tailor->id,
+                'name' => $tailor->name,
+                'business_name' => $tailor->business_name,
+                'bio' => $tailor->bio,
+                'location' => $tailor->location,
+                'address' => $tailor->address,
+                'contact_phone' => $tailor->contact_phone,
+                'years_of_experience' => $tailor->years_of_experience,
+                'tags' => $tailor->tags ?? [],
+                'rating' => $tailor->rating ? number_format((float)$tailor->rating, 2) : null,
+                'review_count' => $tailor->review_count ?? 0,
+                'profile_image_url' => $tailor->profile_image_url,
+                'portfolio_images' => $tailor->portfolioImages->map(function ($image) {
+                    return [
+                        'id' => $image->id,
+                        'image_url' => $image->image_url,
+                        'title' => $image->title,
+                        'order' => $image->order,
+                    ];
+                }),
+                'completed_orders_count' => $tailor->completed_orders_count ?? 0,
+                'member_since' => $tailor->created_at->format('Y-m-d'),
+                'business_hours' => $tailor->business_hours,
+            ]
+        ]);
+    }
+}

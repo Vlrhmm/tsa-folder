@@ -135,6 +135,38 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
+     * Get reviews received by this tailor.
+     */
+    public function receivedReviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'tailor_id');
+    }
+
+    /**
+     * Get reviews given by this customer.
+     */
+    public function givenReviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'user_id');
+    }
+
+    /**
+     * Get the average rating for this tailor.
+     */
+    public function averageRating(): float
+    {
+        return (float) $this->receivedReviews()->avg('rating') ?? 0.0;
+    }
+
+    /**
+     * Get the total number of reviews for this tailor.
+     */
+    public function totalReviews(): int
+    {
+        return $this->receivedReviews()->count();
+    }
+
+    /**
      * Get the profile image URL attribute.
      */
     public function getProfileImageUrlAttribute(): ?string

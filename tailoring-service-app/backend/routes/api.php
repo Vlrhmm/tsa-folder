@@ -11,7 +11,9 @@ use App\Http\Controllers\Api\FabricController;
 use App\Http\Controllers\Api\LogController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\SupplierController;
+use App\Http\Controllers\Api\TailorController;
 
 /*
 |--------------------------------------------------------------------------
@@ -58,6 +60,12 @@ Route::group([
 Route::get('fabrics', [FabricController::class, 'index']);
 Route::get('fabrics/{fabric}', [FabricController::class, 'show']);
 
+// Public tailor listings
+Route::get('tailors', [TailorController::class, 'index']);
+Route::get('tailors/{tailor}', [TailorController::class, 'show']); // Get single tailor details
+Route::get('tailors/{tailor}/reviews', [ReviewController::class, 'indexForTailor']); // Get reviews for tailor
+Route::get('tailors/{tailor}/rating', [ReviewController::class, 'getTailorRating']); // Get tailor rating
+
 // Protected routes
 Route::middleware('auth:api')->group(function () {
     // Customizations
@@ -75,6 +83,13 @@ Route::middleware('auth:api')->group(function () {
     Route::post('orders/{order}/accept', [OrderController::class, 'accept']);
     Route::post('orders/{order}/reject', [OrderController::class, 'reject']);
     Route::post('orders/{order}/approve-price', [OrderController::class, 'approvePrice']);
+
+    // Reviews
+    Route::get('reviews', [ReviewController::class, 'index']); // Get user's reviews (given/received)
+    Route::post('orders/{order}/reviews', [ReviewController::class, 'storeForOrder']); // Create review for order
+    Route::get('reviews/{review}', [ReviewController::class, 'show']); // Get single review
+    Route::put('reviews/{review}', [ReviewController::class, 'update']); // Update review
+    Route::delete('reviews/{review}', [ReviewController::class, 'destroy']); // Delete review
 
     // Customer Management (for Tailors)
     Route::prefix('customers')->group(function () {

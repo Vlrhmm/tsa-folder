@@ -27,8 +27,8 @@ return new class extends Migration
             $table->json('tags')->nullable()->after('years_of_experience');
 
             // Rating system (populated by reviews in Phase 3)
-            $table->decimal('rating', 3, 2)->default(0.00)->after('tags');
-            $table->integer('review_count')->default(0)->after('rating');
+            $table->decimal('rating', 3, 2)->nullable()->after('tags');
+            $table->integer('review_count')->nullable()->after('rating');
 
             // Profile image
             $table->string('profile_image')->nullable()->after('review_count');

@@ -687,5 +687,62 @@ export const profileService = {
   }
 };
 
+// Review service for managing reviews and ratings
+export const reviewService = {
+  // Get reviews for a specific tailor (public)
+  getTailorReviews: async (tailorId, page = 1) => {
+    const endpoint = `/tailors/${tailorId}/reviews?page=${page}`;
+    const response = await apiClient.get(endpoint);
+    return response;
+  },
+
+  // Get tailor's aggregated rating (public)
+  getTailorRating: async (tailorId) => {
+    const response = await apiClient.get(`/tailors/${tailorId}/rating`);
+    return response;
+  },
+
+  // Get reviews for the authenticated user
+  getMyReviews: async (type = 'given') => {
+    // type can be 'given' (reviews I wrote) or 'received' (reviews I received as a tailor)
+    const endpoint = `/reviews?type=${type}`;
+    const response = await apiClient.get(endpoint);
+    return response.data || response;
+  },
+
+  // Get a single review by ID
+  getReview: async (reviewId) => {
+    const response = await apiClient.get(`/reviews/${reviewId}`);
+    return response;
+  },
+
+  // Create a review for an order
+  createReview: async (orderId, reviewData) => {
+    const backendData = {
+      rating: reviewData.rating,
+      review_text: reviewData.reviewText
+    };
+
+    const response = await apiClient.post(`/orders/${orderId}/reviews`, backendData);
+    return response.review || response.data || response;
+  },
+
+  // Update an existing review
+  updateReview: async (reviewId, reviewData) => {
+    const backendData = {
+      rating: reviewData.rating,
+      review_text: reviewData.reviewText
+    };
+
+    const response = await apiClient.put(`/reviews/${reviewId}`, backendData);
+    return response.review || response.data || response;
+  },
+
+  // Delete a review
+  deleteReview: async (reviewId) => {
+    return await apiClient.delete(`/reviews/${reviewId}`);
+  }
+};
+
 // Export API client for other services
 export default apiClient;

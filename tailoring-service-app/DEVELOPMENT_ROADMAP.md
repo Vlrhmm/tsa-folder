@@ -157,11 +157,11 @@ The application has a solid foundation with the following completed features:
 
 ### Backend Tasks
 
-1. **Tailor Listings API**
-   - [ ] GET /api/tailors endpoint with pagination
-   - [ ] Filter by location, specialty, rating
-   - [ ] Search by name or business name
-   - [ ] Include portfolio images and ratings
+1. **Tailor Listings API** ✓ COMPLETED (2025-10-16)
+   - [x] GET /api/tailors endpoint with pagination
+   - [x] Filter by location, specialty, rating
+   - [x] Search by name or business name
+   - [x] Include portfolio images and ratings
 
 2. **Rating & Review System**
    - [ ] Create Review model and migration
@@ -191,7 +191,14 @@ The application has a solid foundation with the following completed features:
 
 ### Testing
 
-- [ ] Test search and filtering accuracy
+- [x] Test search and filtering accuracy - ✓ COMPLETED (2025-10-16)
+  - 30 comprehensive tests created in TailorControllerTest.php
+  - Covers: pagination, search (name/business), location filter, specialty tags filter, rating filter
+  - Sorting tests: rating, review_count, created_at, name (asc/desc)
+  - Pagination tests: custom per_page, page navigation, metadata validation
+  - Data integrity: profile images, portfolio ordering, completed orders count
+  - Validation tests: min_rating, sort_by, sort_order, per_page parameters
+  - All tests passing (30/30 with 304 assertions)
 - [ ] Test review creation and display
 - [ ] Test rating calculations
 
@@ -497,3 +504,66 @@ Track these KPIs as features are implemented:
 - Profile Enhancement: Complete business profile with portfolio gallery
 
 📍 **Next**: Phase 3 - Discovery & Matching (Tailor listings, search, and review system)
+
+### Phase 3 Progress (Started 2025-10-16)
+**Tailor Listings API** - ✅ COMPLETE
+- ✅ Backend API implementation complete
+  - Created TailorController with comprehensive index endpoint (backend/app/Http/Controllers/Api/TailorController.php)
+  - Public endpoint at GET /api/tailors (no authentication required)
+  - Registered route at backend/routes/api.php:63
+  - Query parameters supported:
+    - `search` - Search by name or business_name (case-insensitive, partial match)
+    - `location` - Filter by location (partial match)
+    - `specialty[]` - Filter by specialty tags (supports multiple, AND logic)
+    - `min_rating` - Filter by minimum rating threshold
+    - `sort_by` - Sort field: rating, review_count, created_at, name (default: rating)
+    - `sort_order` - Sort direction: asc, desc (default: desc)
+    - `per_page` - Items per page, 1-50 (default: 12)
+    - `page` - Current page number
+  - Response includes:
+    - Complete tailor profile (name, business_name, bio, location, address, contact_phone)
+    - Years of experience and specialty tags
+    - Rating and review count (nullable for new tailors)
+    - Profile image URL with Storage::url() integration
+    - Portfolio images array (ordered, with titles and URLs)
+    - Completed orders count (aggregated from orders table)
+    - Business hours and member_since date
+    - Pagination metadata (total, per_page, current_page, last_page, from, to)
+  - Optimizations:
+    - Eager loading with `with()` to prevent N+1 queries
+    - Proper handling of NULL ratings (sorted to end when sorting by rating)
+    - Secondary sort by name for consistency
+    - Input validation for all query parameters
+- ✅ Database fixes
+  - Updated migration to make rating and review_count nullable
+  - Created PortfolioImageFactory for testing
+  - Fixed OrderFactory to properly handle relationship creation
+  - Added HasFactory trait to PortfolioImage model
+- ✅ Comprehensive test suite created
+  - 30 tests covering all functionality
+  - Test file: backend/tests/Feature/TailorControllerTest.php
+  - All tests passing with 304 assertions
+  - Coverage includes:
+    - Basic listing with pagination (default 12 per page)
+    - User type filtering (only tailors returned)
+    - Portfolio images inclusion and ordering
+    - Empty results handling
+    - Search by name and business_name (case-insensitive)
+    - Location filtering (partial match)
+    - Specialty tags filtering (single and multiple)
+    - Minimum rating filtering
+    - Combined multiple filters
+    - Sorting by all fields (rating, review_count, created_at, name)
+    - NULL rating handling in sort
+    - Custom pagination (per_page, page navigation)
+    - Pagination metadata accuracy
+    - Profile image URL formatting
+    - Portfolio images ordering
+    - Completed orders count aggregation
+    - Parameter validation (min_rating, sort_by, sort_order, per_page)
+
+**Next Steps for Phase 3**:
+- [ ] Rating & Review System (Backend)
+- [ ] Update BrowseTailorsPage to use real API (Frontend)
+- [ ] Create Tailor Profile Page (Frontend)
+- [ ] Review System UI (Frontend)
