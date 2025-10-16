@@ -9,6 +9,7 @@ import DashboardPage from './pages/tailor/DashboardPage';
 import OrdersManagementPage from './pages/tailor/OrdersManagementPage';
 import CustomersPage from './pages/tailor/CustomersPage';
 import SuppliersPage from './pages/tailor/SuppliersPage';
+import ProfileSettingsPage from './pages/tailor/ProfileSettingsPage';
 import BrowseTailorsPage from './pages/customer/BrowseTailorsPage';
 import CustomizationsPage from './pages/customer/CustomizationsPage';
 import CustomerOrders from './components/CustomerOrders';
@@ -118,7 +119,7 @@ const DashboardLayout = () => {
         case 'website':
           return <div className="p-4">Website Settings (Coming Soon)</div>;
         case 'settings':
-          return <div className="p-4">Settings (Coming Soon)</div>;
+          return <ProfileSettingsPage />;
         default:
           return <DashboardPage tailorData={tailorData} orders={orders} />;
       }

@@ -609,5 +609,83 @@ export const supplierService = {
   }
 };
 
+// Profile service for managing user profiles
+export const profileService = {
+  // Get current user's profile
+  getProfile: async () => {
+    const response = await apiClient.get('/profile');
+    return response.user || response.data || response;
+  },
+
+  // Update profile information
+  updateProfile: async (profileData) => {
+    const backendData = {
+      business_name: profileData.businessName,
+      bio: profileData.bio,
+      location: profileData.location,
+      address: profileData.address,
+      contact_phone: profileData.contactPhone,
+      business_hours: profileData.businessHours,
+      years_of_experience: profileData.yearsOfExperience,
+      tags: profileData.tags
+    };
+
+    const response = await apiClient.put('/profile', backendData);
+    return response.user || response.data || response;
+  },
+
+  // Upload profile image
+  uploadProfileImage: async (file) => {
+    const formData = new FormData();
+    formData.append('profile_image', file);
+
+    const response = await apiClient.request('/profile/profile-image', {
+      method: 'POST',
+      body: formData,
+      headers: {
+        ...apiClient.getAuthHeaders()
+      }
+    });
+
+    return response;
+  },
+
+  // Upload portfolio image
+  uploadPortfolioImage: async (file, title = null) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    if (title) {
+      formData.append('title', title);
+    }
+
+    const response = await apiClient.request('/profile/portfolio', {
+      method: 'POST',
+      body: formData,
+      headers: {
+        ...apiClient.getAuthHeaders()
+      }
+    });
+
+    return response;
+  },
+
+  // Delete portfolio image
+  deletePortfolioImage: async (imageId) => {
+    return await apiClient.delete(`/profile/portfolio/${imageId}`);
+  },
+
+  // Reorder portfolio images
+  reorderPortfolioImages: async (images) => {
+    const response = await apiClient.put('/profile/portfolio/reorder', { images });
+    return response.portfolio_images || response.data || response;
+  },
+
+  // Update portfolio image title
+  updatePortfolioImageTitle: async (imageId, title) => {
+    const response = await apiClient.put(`/profile/portfolio/${imageId}/title`, { title });
+    return response.portfolio_image || response.data || response;
+  }
+};
+
 // Export API client for other services
 export default apiClient;

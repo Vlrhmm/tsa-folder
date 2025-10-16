@@ -68,7 +68,7 @@ RUN php artisan key:generate --no-interaction --force
 EXPOSE 8000
 
 # Start Laravel's built-in server
-CMD ["sh", "-c", "php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=8000"]
+CMD ["sh", "-c", "php artisan storage:link --force && php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=8000"]
 
 # Production stage
 FROM base AS production

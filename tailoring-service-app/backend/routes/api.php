@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\FabricController;
 use App\Http\Controllers\Api\LogController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\SupplierController;
 
 /*
@@ -86,6 +87,17 @@ Route::middleware('auth:api')->group(function () {
 
     // Supplier Management (for Tailors)
     Route::apiResource('suppliers', SupplierController::class);
+
+    // Profile Management
+    Route::prefix('profile')->group(function () {
+        Route::get('/', [ProfileController::class, 'show']);
+        Route::put('/', [ProfileController::class, 'update']);
+        Route::post('/profile-image', [ProfileController::class, 'uploadProfileImage']);
+        Route::post('/portfolio', [ProfileController::class, 'uploadPortfolioImage']);
+        Route::delete('/portfolio/{portfolioImage}', [ProfileController::class, 'deletePortfolioImage']);
+        Route::put('/portfolio/reorder', [ProfileController::class, 'reorderPortfolioImages']);
+        Route::put('/portfolio/{portfolioImage}/title', [ProfileController::class, 'updatePortfolioImageTitle']);
+    });
 });
 
 // Public image serving route (for authenticated users to access their images)
@@ -98,3 +110,14 @@ Route::get('images/{userId}/{customizationId}/{filename}', function ($userId, $c
 
     return Storage::disk('public')->response($path);
 })->where(['filename' => '.*'])->name('customization.image');
+
+// Serve storage files - needed for php artisan serve which doesn't handle symlinks properly
+Route::get('storage/{path}', function ($path) {
+    $path = urldecode($path);
+
+    if (!Storage::disk('public')->exists($path)) {
+        abort(404);
+    }
+
+    return Storage::disk('public')->response($path);
+})->where('path', '.*')->name('storage.serve');

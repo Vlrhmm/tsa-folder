@@ -24,6 +24,15 @@ class User extends Authenticatable implements JWTSubject
         'email',
         'password',
         'user_type',
+        'business_name',
+        'bio',
+        'location',
+        'address',
+        'contact_phone',
+        'business_hours',
+        'years_of_experience',
+        'tags',
+        'profile_image',
     ];
 
     /**
@@ -37,6 +46,15 @@ class User extends Authenticatable implements JWTSubject
     ];
 
     /**
+     * The accessors to append to the model's array form.
+     *
+     * @var array
+     */
+    protected $appends = [
+        'profile_image_url',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -46,6 +64,9 @@ class User extends Authenticatable implements JWTSubject
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'business_hours' => 'array',
+            'tags' => 'array',
+            'rating' => 'decimal:2',
         ];
     }
 
@@ -106,5 +127,22 @@ class User extends Authenticatable implements JWTSubject
     public function suppliers(): HasMany
     {
         return $this->hasMany(Supplier::class, 'tailor_id');
+    }
+
+    public function portfolioImages(): HasMany
+    {
+        return $this->hasMany(PortfolioImage::class)->orderBy('order');
+    }
+
+    /**
+     * Get the profile image URL attribute.
+     */
+    public function getProfileImageUrlAttribute(): ?string
+    {
+        if (!$this->profile_image) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->profile_image);
     }
 }
