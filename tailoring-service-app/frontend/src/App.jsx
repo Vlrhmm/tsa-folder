@@ -111,7 +111,7 @@ const DashboardLayout = () => {
     if (currentUser?.userType === 'tailor') {
       switch (activeSection) {
         case 'dashboard':
-          return <DashboardPage tailorData={tailorData} orders={orders} />;
+          return <DashboardPage tailorData={tailorData} orders={orders} setActiveSection={setActiveSection} />;
         case 'customers':
           return <CustomersPage />;
         case 'orders':
@@ -125,7 +125,7 @@ const DashboardLayout = () => {
         case 'settings':
           return <ProfileSettingsPage />;
         default:
-          return <DashboardPage tailorData={tailorData} orders={orders} />;
+          return <DashboardPage tailorData={tailorData} orders={orders} setActiveSection={setActiveSection} />;
       }
     } else {
       switch (activeSection) {
