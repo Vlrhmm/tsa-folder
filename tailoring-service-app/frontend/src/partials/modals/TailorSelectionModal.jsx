@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Star, MapPin, Calendar, DollarSign, Scissors, Phone } from 'lucide-react';
 import Button from '../ui/Button';
 import LoadingSpinner from '../ui/LoadingSpinner';
-import { tailors as mockTailors } from '../../data/sampleData';
+import { tailorService } from '../../services/api';
 
 const TailorSelectionModal = ({
   isOpen,
@@ -18,14 +18,24 @@ const TailorSelectionModal = ({
   const [dueDate, setDueDate] = useState('');
 
   useEffect(() => {
-    if (isOpen) {
-      // TODO: Replace with API call when backend tailor endpoint is ready
-      // For now, use mock data
-      setTimeout(() => {
-        setTailors(mockTailors);
-        setLoading(false);
-      }, 500);
-    }
+    const fetchTailors = async () => {
+      if (isOpen) {
+        try {
+          setLoading(true);
+          const response = await tailorService.getTailors();
+          // Handle the response - it should return data array
+          const tailorsData = Array.isArray(response) ? response : (response.data || []);
+          setTailors(tailorsData);
+        } catch (error) {
+          console.error('Failed to load tailors:', error);
+          setTailors([]);
+        } finally {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchTailors();
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -36,10 +46,8 @@ const TailorSelectionModal = ({
       return;
     }
 
-    // TEMPORARY: Mock tailor_id as 1 for testing until backend tailor endpoint is ready
-    // The backend expects a valid tailor user_id, so we hardcode 1 which should be john@tailor.com
     onSelectTailor({
-      tailorId: 1, // Using mock ID 1 instead of selectedTailor.id
+      tailorId: selectedTailor.id,
       customizationId,
       notes,
       dueDate: dueDate || null
@@ -92,8 +100,15 @@ const TailorSelectionModal = ({
               {/* Tailor Selection */}
               <div className="mb-6">
                 <h3 className="text-lg font-medium text-gray-900 mb-4">Choose a Tailor</h3>
-                <div className="space-y-4">
-                  {tailors.map((tailor) => (
+                {tailors.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Scissors className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                    <p className="text-gray-600">No tailors available at the moment.</p>
+                    <p className="text-sm text-gray-500 mt-1">Please check back later.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {tailors.map((tailor) => (
                     <button
                       key={tailor.id}
                       onClick={() => setSelectedTailor(tailor)}
@@ -130,65 +145,80 @@ const TailorSelectionModal = ({
 
                           {/* Star Rating */}
                           <div className="flex items-center mb-2">
-                            <div className="flex items-center">
-                              {[...Array(5)].map((_, i) => (
-                                <Star
-                                  key={i}
-                                  className={`h-4 w-4 ${
-                                    i < Math.floor(tailor.rating)
-                                      ? 'text-yellow-400 fill-yellow-400'
-                                      : 'text-gray-300'
-                                  }`}
-                                />
-                              ))}
-                            </div>
-                            <span className="ml-2 text-sm text-gray-600 font-medium">
-                              {tailor.rating} ({tailor.reviews} reviews)
-                            </span>
+                            {tailor.rating ? (
+                              <>
+                                <div className="flex items-center">
+                                  {[...Array(5)].map((_, i) => (
+                                    <Star
+                                      key={i}
+                                      className={`h-4 w-4 ${
+                                        i < Math.floor(tailor.rating)
+                                          ? 'text-yellow-400 fill-yellow-400'
+                                          : 'text-gray-300'
+                                      }`}
+                                    />
+                                  ))}
+                                </div>
+                                <span className="ml-2 text-sm text-gray-600 font-medium">
+                                  {tailor.rating} ({tailor.review_count || 0} reviews)
+                                </span>
+                              </>
+                            ) : (
+                              <span className="text-sm text-gray-500">No reviews yet</span>
+                            )}
                           </div>
 
                           {/* Location and Contact */}
                           <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-3">
-                            <div className="flex items-center gap-1">
-                              <MapPin className="h-4 w-4" />
-                              <span>{tailor.location}</span>
-                            </div>
-                            {tailor.phone && (
+                            {tailor.location && (
+                              <div className="flex items-center gap-1">
+                                <MapPin className="h-4 w-4" />
+                                <span>{tailor.location}</span>
+                              </div>
+                            )}
+                            {tailor.contact_phone && (
                               <div className="flex items-center gap-1">
                                 <Phone className="h-4 w-4" />
-                                <span>{tailor.phone}</span>
+                                <span>{tailor.contact_phone}</span>
                               </div>
                             )}
                           </div>
 
                           {/* Specialties */}
-                          <div className="mb-2">
-                            <div className="flex flex-wrap gap-1">
-                              {tailor.specialties.map((specialty, idx) => (
-                                <span
-                                  key={idx}
-                                  className="bg-blue-100 text-blue-800 text-xs font-medium px-2 py-1 rounded-full"
-                                >
-                                  {specialty}
-                                </span>
-                              ))}
+                          {tailor.specialties && tailor.specialties.length > 0 && (
+                            <div className="mb-2">
+                              <div className="flex flex-wrap gap-1">
+                                {tailor.specialties.map((specialty, idx) => (
+                                  <span
+                                    key={idx}
+                                    className="bg-blue-100 text-blue-800 text-xs font-medium px-2 py-1 rounded-full"
+                                  >
+                                    {specialty}
+                                  </span>
+                                ))}
+                              </div>
                             </div>
-                          </div>
+                          )}
 
-                          {/* Experience and Price Range */}
+                          {/* Experience and Completed Orders */}
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-gray-600">
-                              <span className="font-medium">Experience:</span> {tailor.experience}
-                            </span>
-                            <span className="text-gray-900 font-semibold">
-                              {tailor.price}
-                            </span>
+                            {tailor.years_of_experience && (
+                              <span className="text-gray-600">
+                                <span className="font-medium">Experience:</span> {tailor.years_of_experience} years
+                              </span>
+                            )}
+                            {tailor.completed_orders_count !== undefined && (
+                              <span className="text-gray-600">
+                                <span className="font-medium">{tailor.completed_orders_count}</span> completed orders
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
                     </button>
                   ))}
-                </div>
+                  </div>
+                )}
               </div>
 
               {/* Order Details */}

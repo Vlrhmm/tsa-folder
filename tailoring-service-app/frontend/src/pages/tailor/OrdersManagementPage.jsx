@@ -237,27 +237,29 @@ const OrdersManagementPage = () => {
       </div>
 
       {/* Status Filter Tabs */}
-      <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg w-fit">
-        {[
-          { key: 'all', label: 'All Orders' },
-          { key: 'pending', label: 'Pending' },
-          { key: 'accepted', label: 'Awaiting Approval' },
-          { key: 'active', label: 'Active' },
-          { key: 'in_progress', label: 'In Progress' },
-          { key: 'completed', label: 'Completed' }
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setStatusFilter(tab.key)}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
-              statusFilter === tab.key
-                ? 'bg-white text-blue-600 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+        <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg w-fit min-w-full sm:min-w-0">
+          {[
+            { key: 'all', label: 'All Orders' },
+            { key: 'pending', label: 'Pending' },
+            { key: 'accepted', label: 'Awaiting Approval' },
+            { key: 'active', label: 'Active' },
+            { key: 'in_progress', label: 'In Progress' },
+            { key: 'completed', label: 'Completed' }
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setStatusFilter(tab.key)}
+              className={`min-h-[44px] px-4 py-2.5 rounded-md text-sm font-medium transition-colors duration-200 whitespace-nowrap touch-manipulation ${
+                statusFilter === tab.key
+                  ? 'bg-white text-blue-600 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900 active:bg-gray-200'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Error Message */}
@@ -301,117 +303,113 @@ const OrdersManagementPage = () => {
           ) : (
             <div className="space-y-4">
               {filteredOrders.map((order) => (
-                <div key={order.id} className="bg-white p-6 rounded-lg shadow-sm border">
-                  <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-                    {/* Left Section - Order Info */}
-                    <div className="flex items-start space-x-4 flex-1">
-                      <div className="h-16 w-16 bg-gray-200 rounded-md flex items-center justify-center flex-shrink-0">
-                        <Scissors className="h-6 w-6 text-gray-400" />
+                <div key={order.id} className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border">
+                  <div className="flex flex-col gap-4">
+                    {/* Order Info Section */}
+                    <div className="flex items-start gap-3 sm:gap-4">
+                      <div className="h-14 w-14 sm:h-16 sm:w-16 bg-gray-200 rounded-md flex items-center justify-center flex-shrink-0">
+                        <Scissors className="h-5 w-5 sm:h-6 sm:w-6 text-gray-400" />
                       </div>
 
-                      <div className="flex-1">
-                        <div className="flex items-start justify-between mb-2">
-                          <div>
-                            <h3 className="text-lg font-semibold text-gray-900">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                          <div className="min-w-0">
+                            <h3 className="text-base sm:text-lg font-semibold text-gray-900 truncate">
                               {order.customization?.name || 'Customization'}
                             </h3>
                             <p className="text-sm text-gray-600">
                               Customer: {order.customer?.name || 'Unknown'}
                             </p>
                           </div>
+                          {/* Status Badge - mobile */}
+                          <span className={`inline-flex px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-full whitespace-nowrap self-start ${getStatusColor(order.status)}`}>
+                            {getDisplayStatus(order.status)}
+                          </span>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600 mt-3">
+                        <div className="flex flex-col sm:flex-row sm:gap-4 gap-1.5 text-sm text-gray-600 mt-2">
                           <div className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-gray-400" />
+                            <Calendar className="h-4 w-4 text-gray-400 flex-shrink-0" />
                             <span>Ordered: {formatDate(order.created_at)}</span>
                           </div>
                           {order.due_date && (
                             <div className="flex items-center gap-2">
-                              <Clock className="h-4 w-4 text-gray-400" />
+                              <Clock className="h-4 w-4 text-gray-400 flex-shrink-0" />
                               <span>Due: {formatDate(order.due_date)}</span>
                             </div>
                           )}
                         </div>
 
-                        {/* Customization Details */}
-                        {order.customization && (
-                          <div className="mt-3 p-3 bg-gray-50 rounded-md text-sm">
-                            <p className="text-gray-700">
-                              <span className="font-medium">Type:</span> {order.customization.outfit_type || 'N/A'}
+                        {/* Price Display - mobile */}
+                        {(order.quoted_price || order.agreed_price) && (
+                          <div className="flex items-center gap-1.5 mt-2">
+                            <DollarSign className="h-4 w-4 text-gray-500" />
+                            <p className="text-lg font-semibold text-gray-900">
+                              ${parseFloat(order.quoted_price || order.agreed_price).toFixed(2)}
                             </p>
-                            {order.notes && (
-                              <p className="text-gray-600 mt-1">
-                                <span className="font-medium">Notes:</span> {order.notes}
-                              </p>
-                            )}
                           </div>
                         )}
                       </div>
                     </div>
 
-                    {/* Right Section - Status & Actions */}
-                    <div className="flex flex-col items-start lg:items-end gap-3">
-                      {/* Status Badge */}
-                      <span className={`inline-flex px-3 py-1 text-sm font-semibold rounded-full ${getStatusColor(order.status)}`}>
-                        {getDisplayStatus(order.status)}
-                      </span>
-
-                      {/* Price Display */}
-                      {(order.quoted_price || order.agreed_price) && (
-                        <div className="flex items-center gap-1">
-                          <DollarSign className="h-4 w-4 text-gray-500" />
-                          <p className="text-lg font-semibold text-gray-900">
-                            ${parseFloat(order.quoted_price || order.agreed_price).toFixed(2)}
+                    {/* Customization Details */}
+                    {order.customization && (
+                      <div className="p-3 bg-gray-50 rounded-md text-sm">
+                        <p className="text-gray-700">
+                          <span className="font-medium">Type:</span> {order.customization.outfit_type || 'N/A'}
+                        </p>
+                        {order.notes && (
+                          <p className="text-gray-600 mt-1 line-clamp-2">
+                            <span className="font-medium">Notes:</span> {order.notes}
                           </p>
-                        </div>
-                      )}
-
-                      {/* Action Buttons */}
-                      <div className="flex flex-wrap gap-2">
-                        {/* Pending Orders - Accept/Reject */}
-                        {order.status === 'pending' && (
-                          <>
-                            <Button
-                              size="sm"
-                              onClick={() => openActionModal(order, 'accept')}
-                              className="bg-green-600 hover:bg-green-700 flex items-center gap-1"
-                            >
-                              <Check className="h-4 w-4" />
-                              Accept
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => openActionModal(order, 'reject')}
-                              className="border-red-300 text-red-600 hover:bg-red-50 flex items-center gap-1"
-                            >
-                              <X className="h-4 w-4" />
-                              Reject
-                            </Button>
-                          </>
                         )}
+                      </div>
+                    )}
 
-                        {/* In Progress Orders - Mark Complete */}
-                        {order.status === 'in_progress' && (
+                    {/* Action Buttons */}
+                    <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-gray-100">
+                      {/* Pending Orders - Accept/Reject */}
+                      {order.status === 'pending' && (
+                        <>
                           <Button
                             size="sm"
-                            onClick={() => openActionModal(order, 'complete')}
-                            className="bg-blue-600 hover:bg-blue-700 flex items-center gap-1"
+                            onClick={() => openActionModal(order, 'accept')}
+                            className="min-h-[44px] bg-green-600 hover:bg-green-700 active:bg-green-800 flex items-center justify-center gap-2 touch-manipulation"
                           >
                             <Check className="h-4 w-4" />
-                            Mark Complete
+                            Accept Order
                           </Button>
-                        )}
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => openActionModal(order, 'reject')}
+                            className="min-h-[44px] border-red-300 text-red-600 hover:bg-red-50 active:bg-red-100 flex items-center justify-center gap-2 touch-manipulation"
+                          >
+                            <X className="h-4 w-4" />
+                            Reject Order
+                          </Button>
+                        </>
+                      )}
 
-                        {/* View Details Button (always visible) */}
-                        <button
-                          onClick={() => openDetailsModal(order)}
-                          className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                      {/* In Progress Orders - Mark Complete */}
+                      {order.status === 'in_progress' && (
+                        <Button
+                          size="sm"
+                          onClick={() => openActionModal(order, 'complete')}
+                          className="min-h-[44px] bg-blue-600 hover:bg-blue-700 active:bg-blue-800 flex items-center justify-center gap-2 touch-manipulation"
                         >
-                          View Details
-                        </button>
-                      </div>
+                          <Check className="h-4 w-4" />
+                          Mark Complete
+                        </Button>
+                      )}
+
+                      {/* View Details Button (always visible) */}
+                      <button
+                        onClick={() => openDetailsModal(order)}
+                        className="min-h-[44px] px-4 py-2.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 active:bg-blue-100 text-sm font-medium rounded-lg border border-blue-200 transition-colors touch-manipulation"
+                      >
+                        View Details
+                      </button>
                     </div>
                   </div>
                 </div>

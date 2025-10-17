@@ -95,14 +95,15 @@ const ImageUpload = ({
           <img
             src={currentImage}
             alt="Preview"
-            className="w-32 h-32 object-cover rounded-lg border-2 border-gray-300"
+            className="w-40 h-40 sm:w-32 sm:h-32 object-cover rounded-lg border-2 border-gray-300"
           />
           <button
             type="button"
             onClick={handleRemove}
-            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors shadow-lg"
+            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-red-600 active:bg-red-700 transition-colors shadow-lg touch-manipulation"
+            aria-label="Remove image"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
       )}
@@ -116,8 +117,8 @@ const ImageUpload = ({
           onDrop={handleDrop}
           onClick={handleButtonClick}
           className={`
-            relative border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all
-            ${dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'}
+            relative border-2 border-dashed rounded-lg p-6 sm:p-8 text-center cursor-pointer transition-all min-h-[160px] flex items-center justify-center touch-manipulation
+            ${dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400 active:border-blue-400'}
             ${uploading ? 'opacity-50 pointer-events-none' : ''}
           `}
         >
@@ -132,21 +133,21 @@ const ImageUpload = ({
           <div className="flex flex-col items-center gap-3">
             {uploading ? (
               <>
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-                <p className="text-sm text-gray-600">Uploading...</p>
+                <div className="animate-spin rounded-full h-14 w-14 border-b-2 border-blue-600"></div>
+                <p className="text-sm text-gray-600 font-medium">Uploading...</p>
               </>
             ) : (
               <>
-                <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                <div className="w-14 h-14 sm:w-12 sm:h-12 bg-gray-100 rounded-full flex items-center justify-center">
                   {dragActive ? (
-                    <ImageIcon className="h-6 w-6 text-blue-600" />
+                    <ImageIcon className="h-7 w-7 sm:h-6 sm:w-6 text-blue-600" />
                   ) : (
-                    <Upload className="h-6 w-6 text-gray-400" />
+                    <Upload className="h-7 w-7 sm:h-6 sm:w-6 text-gray-400" />
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-700">{helpText}</p>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-sm sm:text-base font-medium text-gray-700">{helpText}</p>
+                  <p className="text-xs sm:text-sm text-gray-500 mt-1">
                     Max size: {maxSize / 1024}MB
                   </p>
                 </div>
@@ -158,7 +159,7 @@ const ImageUpload = ({
 
       {/* Error Message */}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-3 sm:p-4">
           <p className="text-sm text-red-600">{error}</p>
         </div>
       )}
