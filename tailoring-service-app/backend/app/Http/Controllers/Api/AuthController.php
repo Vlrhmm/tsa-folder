@@ -29,27 +29,40 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
-            'password' => 'required|string|min:6',
-        ]);
+        try {
+            $validator = Validator::make($request->all(), [
+                'email' => 'required|email',
+                'password' => 'required|string|min:6',
+            ]);
 
-        if ($validator->fails()) {
+            if ($validator->fails()) {
+                return response()->json([
+                    'error' => 'Validation failed',
+                    'errors' => $validator->errors()
+                ], 400);
+            }
+
+            $credentials = $request->only('email', 'password');
+
+            if (!$token = auth('api')->attempt($credentials)) {
+                return response()->json([
+                    'error' => 'Invalid email or password'
+                ], 401);
+            }
+
+            return $this->respondWithToken($token);
+        } catch (\Exception $e) {
+            // Log the error for debugging
+            \Log::error('Login error: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
+
             return response()->json([
-                'error' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 400);
+                'error' => 'Server error during login',
+                'message' => $e->getMessage(),
+                'type' => get_class($e)
+            ], 500);
         }
-
-        $credentials = $request->only('email', 'password');
-
-        if (!$token = auth('api')->attempt($credentials)) {
-            return response()->json([
-                'error' => 'Invalid email or password'
-            ], 401);
-        }
-
-        return $this->respondWithToken($token);
     }
 
     /**

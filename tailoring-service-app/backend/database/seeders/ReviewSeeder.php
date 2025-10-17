@@ -69,13 +69,15 @@ class ReviewSeeder extends Seeder
                 $order = $completedOrders->firstWhere('customization_id', $customization->id);
 
                 if ($order) {
-                    Review::create([
-                        'order_id' => $order->id,
-                        'user_id' => $order->customer_id,
-                        'tailor_id' => $order->tailor_id,
-                        'rating' => $reviewData['rating'],
-                        'review_text' => $reviewData['review_text']
-                    ]);
+                    Review::updateOrCreate(
+                        ['order_id' => $order->id], // Find by order_id
+                        [
+                            'user_id' => $order->customer_id,
+                            'tailor_id' => $order->tailor_id,
+                            'rating' => $reviewData['rating'],
+                            'review_text' => $reviewData['review_text']
+                        ]
+                    );
                 }
             }
         }

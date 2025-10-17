@@ -35,6 +35,47 @@ Route::get('/health', function () {
     ]);
 });
 
+// Diagnostic endpoint for troubleshooting server issues
+Route::get('/diagnostics', function () {
+    try {
+        $diagnostics = [
+            'php_version' => phpversion(),
+            'laravel_version' => app()->version(),
+            'app_env' => config('app.env'),
+            'app_debug' => config('app.debug'),
+            'database_connection' => config('database.default'),
+            'jwt_secret_set' => !empty(config('jwt.secret')),
+            'jwt_algo' => config('jwt.algo'),
+            'extensions' => [
+                'pdo' => extension_loaded('pdo'),
+                'pdo_sqlite' => extension_loaded('pdo_sqlite'),
+                'openssl' => extension_loaded('openssl'),
+                'mbstring' => extension_loaded('mbstring'),
+                'tokenizer' => extension_loaded('tokenizer'),
+                'json' => extension_loaded('json'),
+            ],
+            'storage_writable' => is_writable(storage_path()),
+            'database_accessible' => false,
+            'users_count' => 0
+        ];
+
+        // Test database connection
+        try {
+            $diagnostics['users_count'] = \App\Models\User::count();
+            $diagnostics['database_accessible'] = true;
+        } catch (\Exception $e) {
+            $diagnostics['database_error'] = $e->getMessage();
+        }
+
+        return response()->json($diagnostics);
+    } catch (\Exception $e) {
+        return response()->json([
+            'error' => 'Diagnostic failed',
+            'message' => $e->getMessage()
+        ], 500);
+    }
+});
+
 // Development-only log viewer routes
 Route::group(['prefix' => 'logs'], function () {
     Route::get('/', [LogController::class, 'index'])->name('logs.index');
