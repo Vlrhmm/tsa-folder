@@ -79,5 +79,28 @@ class ReviewSeeder extends Seeder
                 }
             }
         }
+
+        // Update tailor ratings and review counts based on reviews
+        $this->updateTailorRatings();
+    }
+
+    /**
+     * Update tailor rating and review_count fields based on their reviews
+     */
+    private function updateTailorRatings(): void
+    {
+        $tailors = \App\Models\User::where('user_type', 'tailor')->get();
+
+        foreach ($tailors as $tailor) {
+            $averageRating = $tailor->receivedReviews()->avg('rating');
+            $reviewCount = $tailor->receivedReviews()->count();
+
+            $tailor->update([
+                'rating' => $averageRating ? round($averageRating, 2) : null,
+                'review_count' => $reviewCount
+            ]);
+        }
+
+        $this->command->info('Updated ratings for ' . $tailors->count() . ' tailors');
     }
 }

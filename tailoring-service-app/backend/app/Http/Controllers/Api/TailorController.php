@@ -184,6 +184,7 @@ class TailorController extends Controller
                 'contact_phone' => $tailor->contact_phone,
                 'years_of_experience' => $tailor->years_of_experience,
                 'tags' => $tailor->tags ?? [],
+                'specialties' => $tailor->tags ?? [], // Alias for compatibility
                 'rating' => $tailor->rating ? number_format((float)$tailor->rating, 2) : null,
                 'review_count' => $tailor->review_count ?? 0,
                 'profile_image_url' => $tailor->profile_image_url,

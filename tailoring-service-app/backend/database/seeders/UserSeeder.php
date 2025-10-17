@@ -26,7 +26,7 @@ class UserSeeder extends Seeder
                 'location' => 'New York, NY',
                 'address' => '123 Fashion Avenue, New York, NY 10001',
                 'contact_phone' => '+1 (212) 555-0123',
-                'business_hours' => json_encode([
+                'business_hours' => [
                     'monday' => '9:00 AM - 6:00 PM',
                     'tuesday' => '9:00 AM - 6:00 PM',
                     'wednesday' => '9:00 AM - 6:00 PM',
@@ -34,9 +34,9 @@ class UserSeeder extends Seeder
                     'friday' => '9:00 AM - 7:00 PM',
                     'saturday' => '10:00 AM - 4:00 PM',
                     'sunday' => 'Closed'
-                ]),
+                ],
                 'years_of_experience' => 20,
-                'tags' => json_encode(['Wedding Gowns', 'Formal Wear', 'Bespoke Suits', 'Alterations']),
+                'tags' => ['Wedding Gowns', 'Formal Wear', 'Bespoke Suits', 'Alterations'],
                 'rating' => null, // Will be calculated from reviews
                 'review_count' => null,
                 'profile_image' => 'https://i.pravatar.cc/300?img=12'
@@ -51,7 +51,7 @@ class UserSeeder extends Seeder
                 'location' => 'San Francisco, CA',
                 'address' => '456 Market Street, San Francisco, CA 94102',
                 'contact_phone' => '+1 (415) 555-0198',
-                'business_hours' => json_encode([
+                'business_hours' => [
                     'monday' => '10:00 AM - 7:00 PM',
                     'tuesday' => '10:00 AM - 7:00 PM',
                     'wednesday' => '10:00 AM - 7:00 PM',
@@ -59,9 +59,9 @@ class UserSeeder extends Seeder
                     'friday' => '10:00 AM - 8:00 PM',
                     'saturday' => '11:00 AM - 5:00 PM',
                     'sunday' => 'Closed'
-                ]),
+                ],
                 'years_of_experience' => 12,
-                'tags' => json_encode(['Casual Wear', 'Business Attire', 'Sustainable Fashion', 'Modern Design']),
+                'tags' => ['Casual Wear', 'Business Attire', 'Sustainable Fashion', 'Modern Design'],
                 'rating' => null,
                 'review_count' => null,
                 'profile_image' => 'https://i.pravatar.cc/300?img=47'
@@ -76,7 +76,7 @@ class UserSeeder extends Seeder
                 'location' => 'Chicago, IL',
                 'address' => '789 Michigan Avenue, Chicago, IL 60611',
                 'contact_phone' => '+1 (312) 555-0276',
-                'business_hours' => json_encode([
+                'business_hours' => [
                     'monday' => 'Closed',
                     'tuesday' => '9:00 AM - 5:00 PM',
                     'wednesday' => '9:00 AM - 5:00 PM',
@@ -84,9 +84,9 @@ class UserSeeder extends Seeder
                     'friday' => '9:00 AM - 6:00 PM',
                     'saturday' => '10:00 AM - 3:00 PM',
                     'sunday' => 'Closed'
-                ]),
+                ],
                 'years_of_experience' => 25,
-                'tags' => json_encode(['Vintage Restoration', 'Classic Suits', 'Traditional Tailoring', 'Formalwear']),
+                'tags' => ['Vintage Restoration', 'Classic Suits', 'Traditional Tailoring', 'Formalwear'],
                 'rating' => null,
                 'review_count' => null,
                 'profile_image' => 'https://i.pravatar.cc/300?img=33'
@@ -101,7 +101,7 @@ class UserSeeder extends Seeder
                 'location' => 'Los Angeles, CA',
                 'address' => '321 Rodeo Drive, Beverly Hills, CA 90210',
                 'contact_phone' => '+1 (310) 555-0445',
-                'business_hours' => json_encode([
+                'business_hours' => [
                     'monday' => 'By Appointment',
                     'tuesday' => '10:00 AM - 6:00 PM',
                     'wednesday' => '10:00 AM - 6:00 PM',
@@ -109,9 +109,9 @@ class UserSeeder extends Seeder
                     'friday' => '10:00 AM - 6:00 PM',
                     'saturday' => '11:00 AM - 4:00 PM',
                     'sunday' => 'By Appointment'
-                ]),
+                ],
                 'years_of_experience' => 15,
-                'tags' => json_encode(['Evening Wear', 'Red Carpet', 'Luxury Fashion', 'Celebrity Clients']),
+                'tags' => ['Evening Wear', 'Red Carpet', 'Luxury Fashion', 'Celebrity Clients'],
                 'rating' => null,
                 'review_count' => null,
                 'profile_image' => 'https://i.pravatar.cc/300?img=48'
@@ -126,7 +126,7 @@ class UserSeeder extends Seeder
                 'location' => 'Austin, TX',
                 'address' => '555 South Congress Ave, Austin, TX 78704',
                 'contact_phone' => '+1 (512) 555-0891',
-                'business_hours' => json_encode([
+                'business_hours' => [
                     'monday' => '11:00 AM - 7:00 PM',
                     'tuesday' => '11:00 AM - 7:00 PM',
                     'wednesday' => '11:00 AM - 7:00 PM',
@@ -134,9 +134,9 @@ class UserSeeder extends Seeder
                     'friday' => '11:00 AM - 8:00 PM',
                     'saturday' => '12:00 PM - 6:00 PM',
                     'sunday' => 'Closed'
-                ]),
+                ],
                 'years_of_experience' => 8,
-                'tags' => json_encode(['Streetwear', 'Denim', 'Leather Work', 'Custom Jackets']),
+                'tags' => ['Streetwear', 'Denim', 'Leather Work', 'Custom Jackets'],
                 'rating' => null,
                 'review_count' => null,
                 'profile_image' => 'https://i.pravatar.cc/300?img=51'

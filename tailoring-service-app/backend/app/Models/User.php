@@ -55,20 +55,17 @@ class User extends Authenticatable implements JWTSubject
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * The attributes that should be cast.
      *
-     * @return array<string, string>
+     * @var array<string, string>
      */
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'business_hours' => 'array',
-            'tags' => 'array',
-            'rating' => 'decimal:2',
-        ];
-    }
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'password' => 'hashed',
+        'business_hours' => 'array',
+        'tags' => 'array',
+        'rating' => 'decimal:2',
+    ];
 
     /**
      * Get the identifier that will be stored in the subject claim of the JWT.
@@ -175,6 +172,12 @@ class User extends Authenticatable implements JWTSubject
             return null;
         }
 
+        // If profile_image is already a full URL (starts with http:// or https://), return it as-is
+        if (preg_match('/^https?:\/\//', $this->profile_image)) {
+            return $this->profile_image;
+        }
+
+        // Otherwise, treat it as a local storage path
         return \Illuminate\Support\Facades\Storage::disk('public')->url($this->profile_image);
     }
 }

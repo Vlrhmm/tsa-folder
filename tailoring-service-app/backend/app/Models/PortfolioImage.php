@@ -47,6 +47,12 @@ class PortfolioImage extends Model
             return null;
         }
 
+        // If image_path is already a full URL (starts with http:// or https://), return it as-is
+        if (preg_match('/^https?:\/\//', $this->image_path)) {
+            return $this->image_path;
+        }
+
+        // Otherwise, treat it as a local storage path
         return \Illuminate\Support\Facades\Storage::disk('public')->url($this->image_path);
     }
 }
